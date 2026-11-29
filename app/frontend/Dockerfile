@@ -2,7 +2,7 @@ FROM oven/bun:1.4.4-alpine AS bun
 FROM node:20-alpine AS builder
 WORKDIR /app
 
-RUN apk add --no-cache openssl
+RUN apk add --no-cache libc6-compat openssl
 
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 
