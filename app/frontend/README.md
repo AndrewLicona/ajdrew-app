@@ -9,7 +9,7 @@ npm run dev
 # or
 yarn dev
 # or
-pnpm dev
+bun --no-env-file run dev
 # or
 bun dev
 ```

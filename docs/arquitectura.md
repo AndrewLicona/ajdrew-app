@@ -17,10 +17,10 @@ Debe ser seguida **estrictamente** por desarrolladores y por la IA para garantiz
 
 ## ⚙️ Monorepo
 
-El proyecto se organiza como **monorepo** usando **pnpm workspaces**:
+El proyecto se organiza como **monorepo** usando **Bun workspaces**:
 
 ```
-/apps
+/app
   ├── backend   # API NestJS
   └── frontend  # Frontend Next.js
 
@@ -28,12 +28,12 @@ El proyecto se organiza como **monorepo** usando **pnpm workspaces**:
   └── shared    # Tipos, DTOs y utilidades comunes
 ```
 
-Ejemplo de `pnpm-workspace.yaml`:
+Los workspaces se declaran en el `package.json` de la raiz.
 
-```yaml
-packages:
-  - "apps/*"
-  - "packages/*"
+```json
+{
+  "workspaces": ["app/*", "packages/*"]
+}
 ```
 
 ---

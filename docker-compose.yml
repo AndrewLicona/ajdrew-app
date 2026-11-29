@@ -1,27 +1,24 @@
 services:
   # 🔄 Reverse proxy Nginx
   nginx:
-    build:
-      context: ./app/nginx
-    container_name: ajdrew-nginx
+    image: nginx:stable-alpine
+    volumes:
+      - ./app/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     ports:
-      - "8081:80"
+      - "${NGINX_BIND:-127.0.0.1}:${NGINX_PORT:-8081}:80"
     depends_on:
       - backend
       - frontend
     restart: unless-stopped
-    dns:
-      - 8.8.8.8
-      - 1.1.1.1
     networks:
       - ajdrew-net
 
   # 🗃️ Base de datos PostgreSQL
   db:
     image: postgres:16-alpine
-    container_name: ajdrew-db
     env_file:
-      - .env
+      - path: ${APP_ENV_FILE:-.env}
+        required: false
     environment:
       POSTGRES_USER: ${DB_USER:-user}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
@@ -34,11 +31,8 @@ services:
       timeout: 5s
       retries: 5
     ports:
-      - "5433:5432"
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
     restart: unless-stopped
-    dns:
-      - 8.8.8.8
-      - 1.1.1.1
     networks:
       - ajdrew-net
 
@@ -46,67 +40,63 @@ services:
   backend:
     build:
       context: .
-      dockerfile: app/backend/Dockerfile.prod
-    dns:
-      - 8.8.8.8
-      - 1.1.1.1
-    container_name: ajdrew-backend
-    command: sh -c "npx prisma db push && exec node dist/main.js"
+      dockerfile: app/backend/Dockerfile
     restart: unless-stopped
     env_file:
-      - .env
+      - path: ${APP_ENV_FILE:-.env}
+        required: false
     environment:
-      - DATABASE_URL=${DATABASE_URL}
-      - FRONTEND_URL=${FRONTEND_URL:-https://ajdrew.site}
-      - BACKEND_URL=${BACKEND_URL:-https://ajdrew.site}
-      - GOOGLE_CALLBACK_URL=${GOOGLE_CALLBACK_URL:-https://ajdrew.site/api/auth/google/callback}
-      - YOUTUBE_REDIRECT_URI=${YOUTUBE_REDIRECT_URI:-https://ajdrew.site/api/admin/social/youtube/callback}
+      - DATABASE_URL=${DATABASE_URL:-postgresql://${DB_USER:-user}:${DB_PASSWORD:-password}@db:5432/${DB_NAME:-ajdrew_db}}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:${NGINX_PORT:-8081}}
+      - BACKEND_URL=${BACKEND_URL:-http://localhost:${NGINX_PORT:-8081}}
+      - GOOGLE_CALLBACK_URL=${GOOGLE_CALLBACK_URL:-${FRONTEND_URL:-http://localhost:${NGINX_PORT:-8081}}/api/auth/google/callback}
+      - YOUTUBE_REDIRECT_URI=${YOUTUBE_REDIRECT_URI:-${FRONTEND_URL:-http://localhost:${NGINX_PORT:-8081}}/api/admin/social/youtube/callback}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-${YOUTUBE_CLIENT_ID:-}}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-${YOUTUBE_CLIENT_SECRET:-}}
       - YOUTUBE_CLIENT_ID=${YOUTUBE_CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}
       - YOUTUBE_CLIENT_SECRET=${YOUTUBE_CLIENT_SECRET:-${GOOGLE_CLIENT_SECRET:-}}
       - PORT=3000
       - BACKEND_INTERNAL_PORT=3000
-      - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}
-      - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}
-      - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}
+      - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME:-}
+      - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY:-}
+      - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET:-}
     depends_on:
       db:
         condition: service_healthy
     networks:
       - ajdrew-net
     healthcheck:
-      test: [ "CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000/api/health || exit 1" ]
-      interval: 30s
-      timeout: 10s
-      retries: 10
-      start_period: 300s
+      test: [ "CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health" ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
 
   # 🌐 Frontend Next.js
   frontend:
     build:
       context: .
-      dockerfile: app/frontend/Dockerfile.prod
+      dockerfile: app/frontend/Dockerfile
       args:
-        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://ajdrew.site/api}
-        - NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=${NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-/api}
+        - NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=${NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME:-}
         - NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=${NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET:-ajdrew_unsigned}
         - NEXT_PUBLIC_ENABLE_ADS=${NEXT_PUBLIC_ENABLE_ADS:-false}
         - NEXT_PUBLIC_ADSENSE_PUB_ID=${NEXT_PUBLIC_ADSENSE_PUB_ID:-}
-    dns:
-      - 8.8.8.8
-      - 1.1.1.1
-    container_name: ajdrew-frontend
     restart: unless-stopped
     env_file:
-      - .env
+      - path: ${APP_ENV_FILE:-.env}
+        required: false
     environment:
       - NODE_ENV=production
-      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://ajdrew.site/api}
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-/api}
+      - INTERNAL_API_URL=http://backend:3000/api
       - HOSTNAME=0.0.0.0
       - PORT=80
     ports:
-      - "3300:80"
+      - "127.0.0.1:${FRONTEND_PORT:-3300}:80"
     networks:
       - ajdrew-net
     depends_on:

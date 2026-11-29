@@ -117,14 +117,14 @@ sudo lsof -i :8081  # Nginx
 sudo lsof -i :3002  # Frontend
 sudo lsof -i :5433  # PostgreSQL (opcional)
 
-# Si alguno está en uso, editar docker-compose.prod.yml
+# Si alguno está en uso, editar docker-compose.yml
 # y cambiar el puerto del lado izquierdo
 ```
 
 ### Paso 3: Build
 
 ```bash
-docker-compose -f docker-compose.prod.yml build
+docker compose build
 
 # Esto tomará 10-15 minutos la primera vez
 ```
@@ -133,10 +133,10 @@ docker-compose -f docker-compose.prod.yml build
 
 ```bash
 # Iniciar en background
-docker-compose -f docker-compose.prod.yml up -d
+docker compose up -d
 
 # Ver logs
-docker-compose -f docker-compose.prod.yml logs -f
+docker compose logs -f
 ```
 
 ### Paso 5: Ejecutar Migraciones
@@ -146,10 +146,10 @@ docker-compose -f docker-compose.prod.yml logs -f
 sleep 30
 
 # Ejecutar migraciones
-docker exec -it ajdrew-backend sh -c "cd /app/app/backend && npx prisma migrate deploy"
+docker compose exec backend sh -c "cd /app/app/backend && npx prisma migrate deploy"
 
 # Si tienes seed data
-docker exec -it ajdrew-backend sh -c "cd /app/app/backend && npx prisma db seed"
+docker compose exec backend sh -c "cd /app/app/backend && npx prisma db seed"
 ```
 
 ### Paso 6: Verificar
@@ -186,7 +186,7 @@ DB_USER="ajdrew_prod_user"
 mkdir -p $BACKUP_DIR
 
 # Backup
-docker exec ajdrew-db pg_dump -U $DB_USER $DB_NAME | gzip > $BACKUP_DIR/ajdrew_backup_$DATE.sql.gz
+docker compose exec -T db pg_dump -U $DB_USER $DB_NAME | gzip > $BACKUP_DIR/ajdrew_backup_$DATE.sql.gz
 
 # Limpiar backups antiguos (mantener últimos 7 días)
 find $BACKUP_DIR -name "ajdrew_backup_*.sql.gz" -mtime +7 -delete
@@ -216,13 +216,13 @@ crontab -e
 ### Ver logs en tiempo real:
 ```bash
 # Todos los servicios
-docker-compose -f docker-compose.prod.yml logs -f
+docker compose logs -f
 
 # Solo backend
-docker-compose -f docker-compose.prod.yml logs -f backend
+docker compose logs -f backend
 
 # Solo frontend
-docker-compose -f docker-compose.prod.yml logs -f frontend
+docker compose logs -f frontend
 ```
 
 ### Ver uso de recursos:
@@ -244,13 +244,13 @@ docker ps --format "table {{.Names}}\t{{.Status}}"
 git pull origin main
 
 # 2. Rebuild (solo servicios que cambiaron)
-docker-compose -f docker-compose.prod.yml build backend frontend
+docker compose build backend frontend
 
 # 3. Recrear contenedores
-docker-compose -f docker-compose.prod.yml up -d
+docker compose up -d
 
 # 4. Ver logs para verificar
-docker-compose -f docker-compose.prod.yml logs -f
+docker compose logs -f
 ```
 
 ---
@@ -263,7 +263,7 @@ docker-compose -f docker-compose.prod.yml logs -f
 # Verificar qué lo está usando
 sudo lsof -i :8081
 
-# Opción 1: Cambiar puerto en docker-compose.prod.yml
+# Opción 1: Cambiar puerto en docker-compose.yml
 # Ejemplo: "8082:80"
 
 # Opción 2: Detener el otro servicio
@@ -289,13 +289,13 @@ sudo journalctl -u cloudflared -f
 
 ```bash
 # Verificar variable de entorno
-docker exec ajdrew-frontend env | grep NEXT_PUBLIC_API_URL
+docker compose exec -T frontend env | grep NEXT_PUBLIC_API_URL
 
 # Debe mostrar: NEXT_PUBLIC_API_URL=https://ajdrew.site/api
 
 # Si no, rebuild sin cache:
-docker-compose -f docker-compose.prod.yml build --no-cache frontend
-docker-compose -f docker-compose.prod.yml up -d
+docker compose build --no-cache frontend
+docker compose up -d
 ```
 
 ---
@@ -331,23 +331,23 @@ docker-compose -f docker-compose.prod.yml up -d
 docker ps
 
 # Logs
-docker-compose -f docker-compose.prod.yml logs -f
+docker compose logs -f
 
 # Reiniciar
-docker-compose -f docker-compose.prod.yml restart
+docker compose restart
 
 # Detener
-docker-compose -f docker-compose.prod.yml down
+docker compose down
 
 # Rebuild completo
-docker-compose -f docker-compose.prod.yml down
-docker-compose -f docker-compose.prod.yml build --no-cache
-docker-compose -f docker-compose.prod.yml up -d
+docker compose down
+docker compose build --no-cache
+docker compose up -d
 
 # Backup manual
-docker exec ajdrew-db pg_dump -U ajdrew_prod_user ajdrew_production | gzip > backup_manual.sql.gz
+docker compose exec -T db pg_dump -U ajdrew_prod_user ajdrew_production | gzip > backup_manual.sql.gz
 ```
 
 ---
 
-**¿Listo?** → `docker-compose -f docker-compose.prod.yml up -d` 🚀
+**¿Listo?** → `docker compose up -d` 🚀

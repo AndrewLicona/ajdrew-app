@@ -4,19 +4,19 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "concurrently \"pnpm run dev:backend\" \"pnpm run dev:frontend\"",
-    "dev:backend": "pnpm --filter backend start:dev",
-    "dev:frontend": "pnpm --filter frontend dev",
-    "install:all": "pnpm install",
-    "prisma:generate": "pnpm --filter backend prisma:generate",
-    "test": "pnpm --filter backend test --runInBand",
-    "typecheck": "pnpm --filter backend exec tsc --noEmit --incremental false -p tsconfig.build.json && pnpm --filter frontend exec next typegen && pnpm --filter frontend exec tsc --noEmit --incremental false",
-    "test:e2e": "pnpm --filter backend test:e2e --runInBand"
+    "dev": "concurrently \"bun --no-env-file run dev:backend\" \"bun --no-env-file run dev:frontend\"",
+    "dev:backend": "bun --no-env-file run --cwd app/backend start:dev",
+    "dev:frontend": "bun --no-env-file run --cwd app/frontend dev",
+    "install:all": "bun --no-env-file install --frozen-lockfile",
+    "prisma:generate": "bun --no-env-file run --cwd app/backend prisma:generate",
+    "test": "bun --no-env-file run --cwd app/backend test --runInBand",
+    "typecheck": "bun --no-env-file run --cwd app/backend tsc --noEmit --incremental false -p tsconfig.build.json && bun --no-env-file run --cwd app/frontend next typegen && bun --no-env-file run --cwd app/frontend tsc --noEmit --incremental false",
+    "test:e2e": "bun --no-env-file run --cwd app/backend test:e2e --runInBand"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "packageManager": "pnpm@10.18.0",
+  "packageManager": "bun@1.4.4",
   "devDependencies": {
     "@types/express": "^5.0.3",
     "@types/jest": "^30.0.0",
@@ -26,9 +26,17 @@
   "dependencies": {
     "@prisma/client": "^6.17.1"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "ffmpeg-static"
-    ]
-  }
+  "workspaces": [
+    "app/*",
+    "packages/*"
+  ],
+  "trustedDependencies": [
+    "ffmpeg-static",
+    "@nestjs/core",
+    "@prisma/engines",
+    "@tailwindcss/oxide",
+    "prisma",
+    "sharp",
+    "unrs-resolver"
+  ]
 }

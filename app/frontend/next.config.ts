@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -16,6 +17,7 @@ const nextConfig: NextConfig = {
   },
   reactStrictMode: true,
   output: "standalone",
+  outputFileTracingRoot: resolve(__dirname, "../.."),
   async rewrites() {
     return [
       {

@@ -1,30 +1,55 @@
-# base image ligera con node
-FROM node:20-alpine
-
-# crear usuario no-root opcional (mejora seguridad)
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
-
+FROM oven/bun:1.4.4-alpine AS bun
+FROM node:20-alpine AS builder
 WORKDIR /app
 
-# instalar corepack/pnpm
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN apk add --no-cache openssl
 
-# copiar solo los manifests necesarios para instalar dependencias del workspace
-# esto permite aprovechar la cache de docker en builds incrementales
-COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
-COPY app/frontend/package.json ./app/frontend/package.json
-COPY packages/shared/package.json ./packages/shared/package.json
-# si tienes otros paquetes que participan en el workspace, agrégalos igual aquí
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 
-# instalar dependencias del workspace (frozen para consistencia)
-# --ignore-scripts se evita solo si necesitas postinstall; dejamos scripts activados por defecto
-RUN pnpm install
+COPY bun.lock bunfig.toml package.json ./
+COPY app/backend/package.json ./app/backend/
+COPY app/frontend/package.json ./app/frontend/
+COPY packages/shared/package.json ./packages/shared/
 
-# cambiar a la carpeta del frontend (donde está el código)
+RUN --mount=type=cache,id=bun,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile
+
+COPY app/frontend ./app/frontend
+COPY packages/shared ./packages/shared
+
+ENV INTERNAL_API_URL=http://backend:3000/api
+
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+
+ARG NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
+ENV NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=$NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
+
+ARG NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET
+ENV NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=$NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET
+
+ARG NEXT_PUBLIC_ENABLE_ADS=false
+ENV NEXT_PUBLIC_ENABLE_ADS=$NEXT_PUBLIC_ENABLE_ADS
+
+ARG NEXT_PUBLIC_ADSENSE_PUB_ID
+ENV NEXT_PUBLIC_ADSENSE_PUB_ID=$NEXT_PUBLIC_ADSENSE_PUB_ID
+
+RUN --mount=type=cache,target=/app/app/frontend/.next/cache \
+    bun run --cwd app/frontend build
+
+FROM node:20-alpine AS runner
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV PORT=80
+ENV HOSTNAME=0.0.0.0
+
+COPY --from=builder /app/app/frontend/.next/standalone ./
+COPY --from=builder /app/app/frontend/.next/static ./app/frontend/.next/static
+COPY --from=builder /app/app/frontend/.next/static ./.next/static
+COPY --from=builder /app/app/frontend/public ./app/frontend/public
+
+EXPOSE 80
+
 WORKDIR /app/app/frontend
-
-# Exponer puerto de desarrollo (Next dev o start configurado en package.json)
-EXPOSE 3001
-
-# usamos --filter para asegurarnos de ejecutar el script del paquete frontend dentro del workspace
-CMD ["pnpm", "--filter", "frontend", "start"]
+CMD ["node", "server.js"]
