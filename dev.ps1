@@ -18,7 +18,7 @@ Start-Sleep -Seconds 5
 
 # 3. Aplicar migraciones de Prisma
 Write-Host "`n🗄️  Aplicando migraciones de Prisma..." -ForegroundColor Yellow
-pnpm --filter backend exec prisma migrate deploy
+bun --no-env-file run --cwd app/backend prisma migrate deploy
 if ($LASTEXITCODE -ne 0) {
     Write-Host "⚠️  Error en migraciones (puede ser que ya estén aplicadas)" -ForegroundColor DarkYellow
 }
@@ -27,7 +27,7 @@ Write-Host "`n✅ Entorno listo!" -ForegroundColor Green
 Write-Host "   DB:      localhost:5432" -ForegroundColor White
 Write-Host "   Redis:   localhost:6379" -ForegroundColor White
 Write-Host "`n📌 Ahora abre 2 terminales:" -ForegroundColor Cyan
-Write-Host "   Terminal 1 (Backend):  cd app/backend && pnpm start:dev" -ForegroundColor White
-Write-Host "   Terminal 2 (Frontend): cd app/frontend && pnpm dev" -ForegroundColor White
+Write-Host "   Terminal 1 (Backend):  cd app/backend && bun --no-env-file run start:dev" -ForegroundColor White
+Write-Host "   Terminal 2 (Frontend): cd app/frontend && bun --no-env-file run dev" -ForegroundColor White
 Write-Host "`n   Backend:  http://localhost:3000/api" -ForegroundColor DarkCyan
 Write-Host "   Frontend: http://localhost:3001" -ForegroundColor DarkCyan

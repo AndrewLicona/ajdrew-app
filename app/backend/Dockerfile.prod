@@ -1,23 +1,26 @@
+FROM oven/bun:1.4.4-alpine AS bun
 FROM node:20-alpine AS builder
 WORKDIR /app
 
-RUN apk add --no-cache libc6-compat openssl && \
-    npm install -g pnpm@10.18.0
+RUN apk add --no-cache libc6-compat openssl
 
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc* ./
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+
+COPY bun.lock bunfig.toml package.json ./
 COPY app/backend/package.json ./app/backend/
+COPY app/frontend/package.json ./app/frontend/
 COPY packages/shared/package.json ./packages/shared/
-COPY app/backend/prisma ./app/backend/prisma
 
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    pnpm install
+RUN --mount=type=cache,id=bun,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile
 
 COPY app/backend ./app/backend
 COPY packages/shared ./packages/shared
 
 ENV NODE_OPTIONS="--max-old-space-size=4096"
-RUN pnpm --filter backend prisma:generate
-RUN pnpm --filter backend build
+RUN bun run --cwd app/backend prisma:generate
+RUN bun run --cwd app/backend build
+RUN mkdir -p /app/app/backend/node_modules
 
 FROM node:20-alpine AS runner
 WORKDIR /app

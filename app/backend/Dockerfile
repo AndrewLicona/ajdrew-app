@@ -1,25 +1,23 @@
-# Imagen base ligera
+FROM oven/bun:1.4.4-alpine AS bun
 FROM node:20-alpine
 
 # Fuentes TrueType para que Sharp/librsvg renderice texto en SVG
-RUN apk add --no-cache fontconfig ttf-dejavu ttf-liberation
+RUN apk add --no-cache openssl fontconfig ttf-dejavu ttf-liberation
 
 # Crear usuario no root (opcional)
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
 WORKDIR /app
 
-# Instalar pnpm con corepack
-RUN corepack enable && corepack prepare pnpm@latest --activate
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 
-# Copiar manifiestos del monorepo
-COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
-COPY app/backend/package.json ./app/backend/package.json
-COPY packages/shared/package.json ./packages/shared/package.json
-COPY app/backend/prisma ./app/backend/prisma
+COPY bun.lock bunfig.toml package.json ./
+COPY app/backend/package.json ./app/backend/
+COPY app/frontend/package.json ./app/frontend/
+COPY packages/shared/package.json ./packages/shared/
 
-# Instalar dependencias del workspace
-RUN pnpm install
+RUN --mount=type=cache,id=bun,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile
 
 # Copiar código del backend (incluyendo prisma/)
 COPY app/backend ./app/backend
@@ -28,16 +26,10 @@ COPY packages/shared ./packages/shared
 # Cambiar a la carpeta del backend
 WORKDIR /app/app/backend
 
-# 🔧 Generar el cliente de Prisma dentro del contenedor
-RUN pnpm exec prisma generate
-
-# 🛠️ Solución para error "@prisma/engines not found"
-# Forzamos instalación de los binarios de Prisma
-RUN pnpm exec prisma generate --schema=./prisma/schema.prisma && \
-    pnpm exec prisma --version
+RUN bun run prisma:generate
 
 # Exponer el puerto
 EXPOSE 3000
 
 # Comando por defecto
-CMD ["pnpm", "start"]
+CMD ["bun", "--no-env-file", "run", "start"]

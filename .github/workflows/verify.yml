@@ -7,13 +7,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm prisma:generate
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm test:e2e
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun --no-env-file install --frozen-lockfile
+      - run: bun --no-env-file run prisma:generate
+      - name: Verify native dependencies on Node.js
+        working-directory: app/backend
+        run: node -e "require('sharp'); require('node:fs').accessSync(require('ffmpeg-static')); new (require('@prisma/client').PrismaClient)()"
+      - run: bun --no-env-file run typecheck
+      - run: bun --no-env-file run test
+      - run: bun --no-env-file run test:e2e

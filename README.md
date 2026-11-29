@@ -40,8 +40,8 @@ AJDREW es una plataforma integral de gestión de contenidos de videojuegos, cali
 
 ## Desarrollo local
 
-Usa pnpm 10.18.0 y Node.js 20 o posterior. Instala con `pnpm install --frozen-lockfile` y genera el cliente con `pnpm prisma:generate`. Con las variables de entorno y PostgreSQL configurados, inicia ambas aplicaciones con `pnpm dev`.
+Usa Bun 1.4.4 para instalar dependencias y Node.js 20.9 o posterior para ejecutar las aplicaciones. Instala con `bun --no-env-file install --frozen-lockfile` y genera el cliente con `bun --no-env-file run prisma:generate`. Con las variables de entorno y PostgreSQL configurados, inicia ambas aplicaciones con `bun --no-env-file run dev`.
 
-Ejecuta `pnpm typecheck`, `pnpm test` y `pnpm --filter frontend lint` para revisar tipos, pruebas y lint.
+Ejecuta `bun --no-env-file run typecheck`, `bun --no-env-file run test` y `bun --no-env-file run --cwd app/frontend lint` para revisar tipos, pruebas y lint. Ejecuta `bun --no-env-file run test:e2e` para las pruebas HTTP.
 
 En producci?n, el arranque de Docker verifica y sincroniza el esquema con `prisma db push`. Si Prisma informa que el cambio exige p?rdida de datos, el arranque se detiene. Para crear el primer administrador configura `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el servicio backend y ejecuta `docker compose -f docker-compose.prod.yml exec backend node create-admin.js`.

@@ -20,13 +20,12 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
-    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register -e \"require('jest').run(['--runInBand'])\"",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "prisma:generate": "prisma generate --schema=./prisma/schema.prisma",
     "prisma:migrate": "prisma migrate dev --name init",
     "prisma:studio": "prisma studio --host 0.0.0.0",
-    "prisma:seed": "ts-node -r tsconfig-paths/register --esm prisma/seed.ts",
-    "postinstall": "prisma generate"
+    "prisma:seed": "ts-node -r tsconfig-paths/register --esm prisma/seed.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.6",

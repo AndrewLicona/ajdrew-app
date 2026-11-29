@@ -1,14 +1,18 @@
+FROM oven/bun:1.4.4-alpine AS bun
 FROM node:20-alpine AS builder
 WORKDIR /app
 
-RUN npm install -g pnpm@10.18.0
+RUN apk add --no-cache openssl
 
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc* ./
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+
+COPY bun.lock bunfig.toml package.json ./
+COPY app/backend/package.json ./app/backend/
 COPY app/frontend/package.json ./app/frontend/
 COPY packages/shared/package.json ./packages/shared/
 
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    pnpm install
+RUN --mount=type=cache,id=bun,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile
 
 COPY app/frontend ./app/frontend
 COPY packages/shared ./packages/shared
@@ -29,7 +33,7 @@ ARG NEXT_PUBLIC_ADSENSE_PUB_ID
 ENV NEXT_PUBLIC_ADSENSE_PUB_ID=$NEXT_PUBLIC_ADSENSE_PUB_ID
 
 RUN --mount=type=cache,target=/app/app/frontend/.next/cache \
-    pnpm --filter frontend build
+    bun run --cwd app/frontend build
 
 FROM node:20-alpine AS runner
 WORKDIR /app
