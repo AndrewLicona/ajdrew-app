@@ -44,4 +44,8 @@ Usa Bun 1.4.4 para instalar dependencias y Node.js 20.9 o posterior para ejecuta
 
 Ejecuta `bun --no-env-file run typecheck`, `bun --no-env-file run test` y `bun --no-env-file run --cwd app/frontend lint` para revisar tipos, pruebas y lint. Ejecuta `bun --no-env-file run test:e2e` para las pruebas HTTP.
 
-En producci?n, el arranque de Docker verifica y sincroniza el esquema con `prisma db push`. Si Prisma informa que el cambio exige p?rdida de datos, el arranque se detiene. Para crear el primer administrador configura `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el servicio backend y ejecuta `docker compose -f docker-compose.prod.yml exec backend node create-admin.js`.
+En producci?n, el arranque de Docker verifica y sincroniza el esquema con `prisma db push`. Si Prisma informa que el cambio exige p?rdida de datos, el arranque se detiene. Para crear el primer administrador configura `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el servicio backend y ejecuta `docker compose exec backend node create-admin.js`.
+
+## Docker
+
+Ejecuta `docker compose up -d --build --wait` y abre `http://localhost:8081`. El frontend y la API comparten el proxy. Para un servidor, configura las URL publicas y, si el proxy externo lo requiere, ajusta `NGINX_BIND` en el archivo de entorno.

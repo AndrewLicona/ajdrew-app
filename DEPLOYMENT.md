@@ -126,7 +126,7 @@ scp -r /ruta/al/proyecto/* usuario@servidor:/opt/ajdrew/
 cd /opt/ajdrew
 
 # Build de todas las imágenes
-docker-compose -f docker-compose.prod.yml build
+docker compose build
 
 # Esto tomará varios minutos (10-15min aprox)
 ```
@@ -137,16 +137,16 @@ docker-compose -f docker-compose.prod.yml build
 
 ```bash
 # Iniciar todos los servicios en background
-docker-compose -f docker-compose.prod.yml up -d
+docker compose up -d
 
 # Ver logs en tiempo real
-docker-compose -f docker-compose.prod.yml logs -f
+docker compose logs -f
 
 # Ver solo logs del backend
-docker-compose -f docker-compose.prod.yml logs -f backend
+docker compose logs -f backend
 
 # Ver solo logs del frontend  
-docker-compose -f docker-compose.prod.yml logs -f frontend
+docker compose logs -f frontend
 ```
 
 ---
@@ -183,7 +183,7 @@ curl http://localhost/
 
 ```bash
 # Entrar al contenedor del backend
-docker exec -it ajdrew-backend sh
+docker compose exec backend sh
 
 # Ejecutar migraciones de Prisma
 cd /app/app/backend
@@ -199,7 +199,7 @@ exit
 
 ```bash
 # Si tienes datos de seed
-docker exec -it ajdrew-backend sh
+docker compose exec backend sh
 cd /app/app/backend
 npx prisma db seed
 exit
@@ -221,13 +221,13 @@ sudo apt-get install certbot
 
 ```bash
 # Detener nginx temporalmente
-docker-compose -f docker-compose.prod.yml stop nginx
+docker compose stop nginx
 
 # Obtener certificado
 sudo certbot certonly --standalone -d tudominio.com -d www.tudominio.com
 
 # Reiniciar nginx
-docker-compose -f docker-compose.prod.yml start nginx
+docker compose start nginx
 ```
 
 ### Actualizar `nginx.conf` para HTTPS:
@@ -254,7 +254,7 @@ server {
 
 ### Montar certificados en Docker:
 
-Editar `docker-compose.prod.yml`:
+Editar `docker-compose.yml`:
 
 ```yaml
 nginx:
@@ -268,7 +268,7 @@ nginx:
 ### Reconstruir y reiniciar:
 
 ```bash
-docker-compose -f docker-compose.prod.yml up -d --build nginx
+docker compose up -d --build nginx
 ```
 
 ---
@@ -289,24 +289,24 @@ docker-compose -f docker-compose.prod.yml up -d --build nginx
 
 ### Ver logs:
 ```bash
-docker-compose -f docker-compose.prod.yml logs -f [servicio]
+docker compose logs -f [servicio]
 ```
 
 ### Reiniciar un servicio:
 ```bash
-docker-compose -f docker-compose.prod.yml restart [servicio]
+docker compose restart [servicio]
 ```
 
 ### Detener todos los servicios:
 ```bash
-docker-compose -f docker-compose.prod.yml down
+docker compose down
 ```
 
 ### Rebuild completo:
 ```bash
-docker-compose -f docker-compose.prod.yml down
-docker-compose -f docker-compose.prod.yml build --no-cache
-docker-compose -f docker-compose.prod.yml up -d
+docker compose down
+docker compose build --no-cache
+docker compose up -d
 ```
 
 ### Ver uso de recursos:
@@ -316,12 +316,12 @@ docker stats
 
 ### Backup de base de datos:
 ```bash
-docker exec ajdrew-db pg_dump -U ajdrew_prod_user ajdrew_production > backup_$(date +%Y%m%d).sql
+docker compose exec -T db pg_dump -U ajdrew_prod_user ajdrew_production > backup_$(date +%Y%m%d).sql
 ```
 
 ### Restaurar base de datos:
 ```bash
-cat backup_20260128.sql | docker exec -i ajdrew-db psql -U ajdrew_prod_user -d ajdrew_production
+cat backup_20260128.sql | docker compose exec -T db psql -U ajdrew_prod_user -d ajdrew_production
 ```
 
 ---
@@ -331,7 +331,7 @@ cat backup_20260128.sql | docker exec -i ajdrew-db psql -U ajdrew_prod_user -d a
 ### ❌ Error: "Cannot find module"
 ```bash
 # Rebuild sin caché
-docker-compose -f docker-compose.prod.yml build --no-cache
+docker compose build --no-cache
 ```
 
 ### ❌ Error: "Database connection failed"
@@ -340,13 +340,13 @@ docker-compose -f docker-compose.prod.yml build --no-cache
 docker ps | grep ajdrew-db
 
 # Ver logs de la DB
-docker-compose -f docker-compose.prod.yml logs db
+docker compose logs db
 ```
 
 ### ❌ Error: "502 Bad Gateway"
 ```bash
 # Verificar que backend esté corriendo
-docker-compose -f docker-compose.prod.yml logs backend
+docker compose logs backend
 
 # Verificar health
 curl http://localhost:3000/health
@@ -355,11 +355,11 @@ curl http://localhost:3000/health
 ### ❌ ShareButton no funciona / Usa localhost
 ```bash
 # Verificar que NEXT_PUBLIC_API_URL esté configurado correctamente
-docker exec ajdrew-frontend env | grep NEXT_PUBLIC
+docker compose exec -T frontend env | grep NEXT_PUBLIC
 
 # Si muestra /api o localhost, rebuild:
-docker-compose -f docker-compose.prod.yml build --no-cache frontend
-docker-compose -f docker-compose.prod.yml up -d frontend
+docker compose build --no-cache frontend
+docker compose up -d frontend
 ```
 
 ---
@@ -373,15 +373,15 @@ docker-compose -f docker-compose.prod.yml up -d frontend
 git pull origin main
 
 # Rebuild
-docker-compose -f docker-compose.prod.yml build
-docker-compose -f docker-compose.prod.yml up -d
+docker compose build
+docker compose up -d
 ```
 
 ### Renovar certificado SSL:
 
 ```bash
 sudo certbot renew
-docker-compose -f docker-compose.prod.yml restart nginx
+docker compose restart nginx
 ```
 
 ---

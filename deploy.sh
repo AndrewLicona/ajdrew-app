@@ -20,7 +20,7 @@ echo "📌 Versión actual (Git Commit): $CURRENT_COMMIT"
 
 # 3. Compilar y levantar contenedores en Docker (Build multi-etapa aislado)
 echo "🐳 Compilando y levantando contenedores con Docker Compose..."
-docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+docker compose up -d --build --remove-orphans
 
 # 4. Limpieza de imágenes antiguas
 docker image prune -f

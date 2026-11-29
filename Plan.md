@@ -370,5 +370,5 @@ Documento listo para:
 
 
 git pull origin main
-docker-compose -f docker-compose.prod.yml down --remove-orphans
-docker-compose -f docker-compose.prod.yml up -d --build --force-recreate
+docker compose down --remove-orphans
+docker compose up -d --build --force-recreate
