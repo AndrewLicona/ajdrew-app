@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UseGuards,
+  Header,
 } from '@nestjs/common';
 import { CategoriasService } from '../application/categorias.service';
 import { CreateCategoriaDto } from '../application/dto/create-categoria.dto';
@@ -27,6 +28,7 @@ export class CategoriasController {
   }
 
   @Get()
+  @Header('Cache-Control', 'private, max-age=30')
   findAll() {
     return this.categoriasService.findAll();
   }

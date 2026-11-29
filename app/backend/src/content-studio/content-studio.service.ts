@@ -274,24 +274,33 @@ export class ContentStudioService implements OnModuleInit {
   // ────────────────────────────────────────────────────────────────────
   // RETRY — reintenta una publicación fallida
   // ────────────────────────────────────────────────────────────────────
-  async retryPublication(id: string) {
+  async retryPublication(id: string, dueAt?: Date) {
     const pub = await this.prisma.socialPublication.findUnique({
       where: { id },
     });
     if (!pub) {
       throw new NotFoundException(`Publicación ${id} no encontrada`);
     }
-    if (pub.estado === 'PUBLICADO') {
-      throw new BadRequestException('Esta publicación ya fue exitosa');
+    if (dueAt && pub.estado !== 'PROGRAMADO') return;
+    if (!dueAt && pub.estado !== 'FALLIDO') {
+      throw new BadRequestException('Solo se pueden reintentar publicaciones fallidas');
     }
 
-    // Resetear estado a PENDIENTE y reemitir evento
-    await this.prisma.socialPublication.update({
-      where: { id },
-      data: { estado: 'PENDIENTE', errorMsg: null, intentos: 0 },
-    });
-
     const data = await this.loadData(pub.referenciaTipo, pub.referenciaId);
+    const claim = await this.prisma.socialPublication.updateMany({
+      where: {
+        id,
+        estado: pub.estado,
+        updatedAt: pub.updatedAt,
+        ...(dueAt && { programadoPara: { lte: dueAt } }),
+      },
+      data: { estado: 'PENDIENTE', errorMsg: null, intentos: { increment: 1 } },
+    });
+    if (claim.count === 0) {
+      if (dueAt) return;
+      throw new BadRequestException('El estado de la publicación cambió');
+    }
+
     this.emitCompatEvent(
       pub.evento,
       pub.plataforma,

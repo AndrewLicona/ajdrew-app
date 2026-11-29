@@ -55,7 +55,7 @@ export default function CategoriasAdminPage() {
     const fetchData = async () => {
         try {
             const [resCats, resJuegos] = await Promise.all([
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/categorias`),
+                fetch(`${process.env.NEXT_PUBLIC_API_URL}/categorias`, { cache: 'no-cache' }),
                 fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos`)
             ]);
             setCategorias(await resCats.json());
@@ -121,10 +121,11 @@ export default function CategoriasAdminPage() {
 
         if (result.isConfirmed) {
             try {
-                await fetch(`${process.env.NEXT_PUBLIC_API_URL}/categorias/${id}`, {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/categorias/${id}`, {
                     method: 'DELETE',
                     headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
                 });
+                if (!response.ok) throw new Error('No se pudo guardar el cambio');
                 fetchData();
                 Swal.fire('Eliminada', '', 'success');
             } catch (error) {
@@ -135,11 +136,12 @@ export default function CategoriasAdminPage() {
 
     const toggleStatus = async (id: string, currentStatus: boolean) => {
         try {
-            await fetch(`${process.env.NEXT_PUBLIC_API_URL}/categorias/${id}`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/categorias/${id}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
                 body: JSON.stringify({ activa: !currentStatus }),
             });
+            if (!response.ok) throw new Error('No se pudo guardar el cambio');
             fetchData();
         } catch (error) {
             console.error('Error toggling status');

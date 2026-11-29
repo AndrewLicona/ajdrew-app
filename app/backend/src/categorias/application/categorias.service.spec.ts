@@ -1,3 +1,4 @@
+import { CategoriaRepository } from '../infrastructure/persistence/categoria.repository';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CategoriasService } from './categorias.service';
 
@@ -6,7 +7,10 @@ describe('CategoriasService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [CategoriasService],
+      providers: [
+        CategoriasService,
+        { provide: CategoriaRepository, useValue: {} },
+      ],
     }).compile();
 
     service = module.get<CategoriasService>(CategoriasService);

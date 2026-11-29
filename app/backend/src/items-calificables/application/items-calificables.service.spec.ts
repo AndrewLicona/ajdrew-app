@@ -1,3 +1,4 @@
+import { ItemCalificableRepository } from '../infrastructure/persistence/item-calificable.repository';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ItemsCalificablesService } from './items-calificables.service';
 
@@ -6,7 +7,10 @@ describe('ItemsCalificablesService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [ItemsCalificablesService],
+      providers: [
+        ItemsCalificablesService,
+        { provide: ItemCalificableRepository, useValue: {} },
+      ],
     }).compile();
 
     service = module.get<ItemsCalificablesService>(ItemsCalificablesService);

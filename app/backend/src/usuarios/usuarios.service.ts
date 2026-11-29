@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { UsuarioRepository } from './infrastructure/persistence/usuario.repository';
+import { Prisma } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 
 @Injectable()
@@ -14,7 +15,7 @@ export class UsuariosService {
     return this.usuarioRepository.findById(id);
   }
 
-  async create(data: any) {
+  async create(data: Prisma.UsuarioCreateInput) {
     const hashedPassword = await bcrypt.hash(data.password, 10);
     return this.usuarioRepository.create({
       ...data,

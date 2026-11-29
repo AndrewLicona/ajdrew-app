@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { catalogImage } from '@/shared/utils/catalogImage';
 import Link from 'next/link';
-import { Gamepad2, ChevronRight, Search, Zap } from 'lucide-react';
+import { Zap } from 'lucide-react';
 
 interface Juego {
     id: string;
@@ -11,6 +12,7 @@ interface Juego {
     slug: string;
     descripcion: string;
     image: string;
+    activo: boolean;
 }
 
 export default function JuegosPage() {
@@ -19,9 +21,12 @@ export default function JuegosPage() {
 
     useEffect(() => {
         fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos`)
-            .then(res => res.json())
-            .then(data => {
-                setJuegos(data.filter((j: any) => j.activo));
+            .then(res => {
+                if (!res.ok) throw new Error('No se pudieron cargar los juegos');
+                return res.json();
+            })
+            .then((data: Juego[]) => {
+                setJuegos(data.filter((j) => j.activo));
                 setLoading(false);
             })
             .catch(err => {
@@ -72,7 +77,7 @@ export default function JuegosPage() {
                             {/* Card Background & Overlay */}
                             <div className="absolute inset-0 bg-[#0a0a0a] transition-all duration-500">
                                 <Image
-                                    src={juego.image || '/LOGO-AJDREW.png'}
+                                    src={juego.image ? catalogImage(juego.image, 640) : '/LOGO-AJDREW.png'}
                                     alt={juego.nombre}
                                     fill
                                     className="object-cover opacity-80 group-hover:opacity-100 scale-100 group-hover:scale-110 transition-all duration-1000"

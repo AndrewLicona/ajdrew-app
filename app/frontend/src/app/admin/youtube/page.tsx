@@ -1,11 +1,19 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Youtube, Plus, Trash2, CheckCircle, ExternalLink, Info, Play, AlertCircle, Power } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { useSearchParams } from 'next/navigation';
 
 export default function YoutubeAdminPage() {
+    return (
+        <Suspense fallback={null}>
+            <YoutubeAdmin />
+        </Suspense>
+    );
+}
+
+function YoutubeAdmin() {
     const [accounts, setAccounts] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const searchParams = useSearchParams();

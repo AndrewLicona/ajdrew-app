@@ -10,7 +10,8 @@ export const size = {
 
 export const contentType = 'image/png';
 
-export default async function Image({ params }: { params: { slug: string } }) {
+export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params;
     // Fetch data inside the edge function
     // Note: We need the full URL to fetch from our own API in edge runtime, 
     // or we can fetch directly from an external DB if using Vercel/Neon etc.
@@ -23,7 +24,7 @@ export default async function Image({ params }: { params: { slug: string } }) {
 
     let tutorialData = null;
     try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/tutoriales/${params.slug}`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/tutoriales/${slug}`);
         if (res.ok) {
             tutorialData = await res.json();
         }

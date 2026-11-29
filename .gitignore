@@ -65,3 +65,5 @@ coverage/
 # Misc
 .DS_Store
 Thumbs.db
+# Prisma genera el cliente durante la instalacion
+/app/backend/src/generated/client/

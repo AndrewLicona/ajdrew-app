@@ -301,7 +301,7 @@ export default function XAdminPage() {
                         </div>
                         <div className="flex justify-between items-center pt-2">
                             <p className="text-[10px] text-white/30 italic max-w-md">
-                                * Nota: Asegúrate de habilitar los permisos de "Read and Write" en tu panel de desarrollador de X.
+                                * Nota: Asegúrate de habilitar los permisos de &quot;Read and Write&quot; en tu panel de desarrollador de X.
                             </p>
                             <button
                                 type="submit"

@@ -29,9 +29,10 @@ async function getViaje(slug: string): Promise<YTViaje | null> {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const viaje = await getViaje(params.slug);
+  const { slug } = await params;
+  const viaje = await getViaje(slug);
   if (!viaje) return { title: 'No encontrado' };
   return {
     title: viaje.titulo,
@@ -54,9 +55,10 @@ export async function generateMetadata({
 export default async function YtSlugPage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
-  const viaje = await getViaje(params.slug);
+  const { slug } = await params;
+  const viaje = await getViaje(slug);
   if (!viaje) notFound();
 
   return <YtLandingClient viaje={viaje} />;

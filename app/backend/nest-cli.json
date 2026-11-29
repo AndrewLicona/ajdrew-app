@@ -6,10 +6,6 @@
     "deleteOutDir": true,
     "assets": [
       {
-        "include": "generated-client/**/*",
-        "outDir": "dist"
-      },
-      {
         "include": "assets/**/*",
         "outDir": "dist"
       }

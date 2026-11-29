@@ -4,12 +4,31 @@ import {
   Post,
   Body,
   UseGuards,
-  UnauthorizedException,
+  ValidationPipe,
 } from '@nestjs/common';
+import { IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { Rol } from '@prisma/client';
 import { UsuariosService } from './usuarios.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/guards/roles.decorator';
+
+class CreateUsuarioDto {
+  @IsEmail()
+  email: string;
+
+  @IsString()
+  @IsNotEmpty()
+  nombre: string;
+
+  @IsString()
+  @IsNotEmpty()
+  password: string;
+
+  @IsOptional()
+  @IsEnum(Rol)
+  rol?: Rol;
+}
 
 @Controller('usuarios')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -18,18 +37,13 @@ export class UsuariosController {
 
   @Get()
   @Roles('ADMIN')
-  async findAll() {
-    const users = await this.usuariosService.findAll();
-    // Eliminar contraseñas de la respuesta
-    return users.map((user) => {
-      const { password, ...rest } = user;
-      return rest;
-    });
+  findAll() {
+    return this.usuariosService.findAll();
   }
 
   @Post()
   @Roles('ADMIN')
-  async create(@Body() data: any) {
+  async create(@Body(new ValidationPipe({ whitelist: true })) data: CreateUsuarioDto) {
     return this.usuariosService.create(data);
   }
 }

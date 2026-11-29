@@ -279,7 +279,7 @@ export default function FacebookAdminPage() {
                             <ul className="space-y-4 mt-6">
                                 <li className="flex gap-3 text-sm text-[var(--color-text-secondary)]">
                                     <div className="w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 font-black text-[10px]">1</div>
-                                    <span>Crea una App de tipo <b>"Negocios"</b> en Meta for Developers.</span>
+                                    <span>Crea una App de tipo <b>&quot;Negocios&quot;</b> en Meta for Developers.</span>
                                 </li>
                                 <li className="flex gap-3 text-sm text-[var(--color-text-secondary)]">
                                     <div className="w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 font-black text-[10px]">2</div>

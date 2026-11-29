@@ -46,7 +46,7 @@ export default function JuegosAdminPage() {
 
     const fetchJuegos = async () => {
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos`);
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos`, { cache: 'no-cache' });
             const data = await response.json();
             setJuegos(Array.isArray(data) ? data : []);
         } catch (error) {
@@ -110,10 +110,11 @@ export default function JuegosAdminPage() {
 
         if (result.isConfirmed) {
             try {
-                await fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos/${id}`, {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos/${id}`, {
                     method: 'DELETE',
                     headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
                 });
+                if (!response.ok) throw new Error('No se pudo guardar el cambio');
                 fetchJuegos();
                 Swal.fire('Eliminado', 'El juego ha sido eliminado.', 'success');
             } catch (error) {
@@ -124,11 +125,12 @@ export default function JuegosAdminPage() {
 
     const toggleStatus = async (id: string, currentStatus: boolean) => {
         try {
-            await fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos/${id}`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos/${id}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
                 body: JSON.stringify({ activo: !currentStatus }),
             });
+            if (!response.ok) throw new Error('No se pudo guardar el cambio');
             fetchJuegos();
         } catch (error) {
             console.error('Error toggling status');

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, CheckCircle, XCircle } from 'lucide-react';
 
@@ -15,6 +15,14 @@ import { Loader2, CheckCircle, XCircle } from 'lucide-react';
  * Si hay error, redirige a /login mostrando el mensaje.
  */
 export default function AuthCallbackPage() {
+  return (
+    <Suspense fallback={null}>
+      <AuthCallback />
+    </Suspense>
+  );
+}
+
+function AuthCallback() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<'processing' | 'success' | 'error'>(
@@ -49,7 +57,7 @@ export default function AuthCallbackPage() {
       // Redirigir segun rol
       const target = user.rol === 'ADMIN' || user.rol === 'EDITOR' ? '/admin' : '/';
       setTimeout(() => router.push(target), 800);
-    } catch (err: any) {
+    } catch {
       setStatus('error');
       setErrorMessage('Error parseando datos del usuario');
     }

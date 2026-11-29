@@ -4,8 +4,10 @@ const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = process.env.ADMIN_EMAIL || 'admin@eliterankings.com';
-  const password = process.env.ADMIN_PASSWORD || 'admin123';
+  const { ADMIN_EMAIL: email, ADMIN_PASSWORD: password } = process.env;
+  if (!email || !password) {
+    throw new Error('Define ADMIN_EMAIL y ADMIN_PASSWORD antes de crear un administrador');
+  }
   const hashedPassword = await bcrypt.hash(password, 10);
 
   const admin = await prisma.usuario.upsert({
@@ -24,7 +26,6 @@ async function main() {
 
   console.log('✅ Usuario Administrador listo en la base de datos:');
   console.log(`   Email:    ${email}`);
-  console.log(`   Password: ${password}`);
   console.log(`   Rol:      ${admin.rol}`);
 }
 

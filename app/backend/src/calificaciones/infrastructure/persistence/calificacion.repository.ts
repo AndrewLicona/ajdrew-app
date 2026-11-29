@@ -1,4 +1,5 @@
 // src/calificaciones/infrastructure/persistence/calificacion.repository.ts
+import { Prisma } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { CreateCalificacionDto } from '../../application/dto/create-calificacion.dto';
@@ -81,6 +82,7 @@ export class CalificacionRepository {
     tablaId?: string,
     limit?: number,
     juegoId?: string,
+    page = 1,
   ): Promise<
     Array<{
       itemId: string;
@@ -90,64 +92,29 @@ export class CalificacionRepository {
       itemImage?: string;
     }>
   > {
-    let itemIdsToFilter: string[] = [];
-
+    const where: Prisma.CalificacionWhereInput = {};
     if (tablaId) {
-      const itemsInTabla = await this.prisma.tablaItem.findMany({
-        where: {
-          tablaId: tablaId,
-        },
-        select: {
-          itemId: true,
-        },
-      });
-      itemIdsToFilter = itemsInTabla.map((item) => item.itemId);
-
-      // If no items found in tabla, return empty ranking
-      if (itemIdsToFilter.length === 0) {
-        return [];
-      }
+      where.tablaId = tablaId;
+      where.item = { tablas: { some: { tablaId } } };
     } else if (juegoId) {
-      const itemsInGame = await this.prisma.itemCalificable.findMany({
-        where: { juegoId },
-        select: { id: true },
-      });
-      itemIdsToFilter = itemsInGame.map((item) => item.id);
-      if (itemIdsToFilter.length === 0) return [];
+      where.item = { juegoId };
     }
-
-    const whereFilter: any =
-      itemIdsToFilter.length > 0 ? { itemId: { in: itemIdsToFilter } } : {};
-    // Always scope ranking to a specific tabla when provided
-    if (tablaId) whereFilter.tablaId = tablaId;
 
     const rankingData = await this.prisma.calificacion.groupBy({
       by: ['itemId'],
-      where: whereFilter,
+      where,
       _avg: {
         puntuacion: true,
       },
       _count: {
         _all: true,
       },
-      orderBy: {
-        _avg: {
-          puntuacion: 'desc',
-        },
-      },
-      take: limit, // Apply limit if provided
+      orderBy: [{ _avg: { puntuacion: 'desc' } }, { itemId: 'asc' }],
+      take: limit,
+      skip: limit && page > 1 ? (page - 1) * limit : undefined,
     });
 
-    if (rankingData.length === 0) {
-      // If there are items but no votes, we might want to return unranked items?
-      // For now, consistent with previous behavior, return empty.
-      // User complaint was about positions not updating, implying they have votes.
-      // If items have 0 votes they won't appear here.
-      // We should arguably return items with 0 votes too if we want "all items".
-      // But for "Ranking", items with no votes are effectively last or unranked.
-      // Let's stick to this for now.
-      return [];
-    }
+    if (rankingData.length === 0) return [];
 
     const itemIds = rankingData.map((r) => r.itemId);
 

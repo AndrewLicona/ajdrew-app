@@ -4,4 +4,9 @@
 .git
 *.log
 .pnpm-store
-
+
+**/generated-client
+app/backend/src/generated/client
+**/.env
+**/.env.local
+**/.env.production

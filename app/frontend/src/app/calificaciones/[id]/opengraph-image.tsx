@@ -10,26 +10,23 @@ export const size = {
 
 export const contentType = 'image/png';
 
-export default async function Image({ params }: { params: { id: string } }) {
+export default async function Image({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params;
     let categoryName = 'RANKING GENERAL';
-    let rankingItems: any[] = [];
+    let rankingItems: { itemName: string; averageRating: number; ratingCount: number; itemImage?: string }[] = [];
 
     try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.INTERNAL_API_URL || 'http://localhost:3000/api';
-        // Fetch Category Info
-        const resCat = await fetch(`${apiUrl}/calificaciones/public`);
-        if (resCat.ok) {
-            const dataCat = await resCat.json();
-            const category = dataCat.find((c: any) => c.id === params.id);
-            if (category) {
-                categoryName = category.nombre;
+        const res = await fetch(`${apiUrl}/tablas-calificacion`);
+        if (res.ok) {
+            const tables: { id: string; slug: string; nombre: string; image?: string | null }[] = await res.json();
+            const table = tables.find((table) => table.id === id || table.slug === id);
+            if (table) {
+                categoryName = table.nombre;
+                const query = new URLSearchParams({ tablaId: table.id, limit: '5' });
+                const ranking = await fetch(`${apiUrl}/calificaciones/ranking-list?${query}`);
+                if (ranking.ok) rankingItems = await ranking.json();
             }
-        }
-
-        // Fetch Top 5 Ranking
-        const resRanking = await fetch(`${apiUrl}/calificaciones/ranking-list?categoryId=${params.id}&limit=5`);
-        if (resRanking.ok) {
-            rankingItems = await resRanking.json();
         }
     } catch (e) {
         console.error('Failed to fetch ranking for OG', e);

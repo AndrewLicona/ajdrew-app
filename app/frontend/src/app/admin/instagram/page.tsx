@@ -246,16 +246,16 @@ export default function InstagramAdminPage() {
                             </div>
                             <h2 className="text-xl font-black italic uppercase tracking-tighter text-pink-400">Guía Configuración</h2>
                             <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
-                                Para automatizar Instagram, necesitas crear una App de tipo <b>"Negocios"</b> en Meta for Developers.
+                                Para automatizar Instagram, necesitas crear una App de tipo <b>&quot;Negocios&quot;</b> en Meta for Developers.
                             </p>
                             <ul className="space-y-4 mt-6">
                                 <li className="flex gap-3 text-sm text-[var(--color-text-secondary)]">
                                     <div className="w-6 h-6 rounded-full bg-pink-500/20 text-pink-400 flex items-center justify-center shrink-0 font-black text-[10px]">1</div>
-                                    <span>Crea una App de tipo <b>"Negocios"</b> en Meta for Developers.</span>
+                                    <span>Crea una App de tipo <b>&quot;Negocios&quot;</b> en Meta for Developers.</span>
                                 </li>
                                 <li className="flex gap-3 text-sm text-[var(--color-text-secondary)]">
                                     <div className="w-6 h-6 rounded-full bg-pink-500/20 text-pink-400 flex items-center justify-center shrink-0 font-black text-[10px]">2</div>
-                                    <span>Añade el producto <b>"Instagram Graph API"</b> y marca los permisos:
+                                    <span>Añade el producto <b>&quot;Instagram Graph API&quot;</b> y marca los permisos:
                                         <code className="ml-2 bg-pink-500/20 px-2 py-0.5 rounded text-pink-300">instagram_basic</code>,
                                         <code className="ml-2 bg-pink-500/20 px-2 py-0.5 rounded text-pink-300">instagram_content_publish</code>
                                         y <code className="ml-2 bg-pink-500/20 px-2 py-0.5 rounded text-pink-300">pages_show_list</code>.

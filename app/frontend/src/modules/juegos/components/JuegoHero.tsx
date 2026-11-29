@@ -1,5 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
+import { catalogImage } from '@/shared/utils/catalogImage';
 import { Juego } from '../types/juego';
 
 interface JuegoHeroProps {
@@ -10,7 +11,7 @@ export const JuegoHero: React.FC<JuegoHeroProps> = ({ juego }) => {
     return (
         <div className="relative h-[65vh] w-full overflow-hidden flex flex-col items-center justify-center">
             <Image
-                src={juego.image || '/placeholder-hero.png'}
+                src={juego.image ? catalogImage(juego.image, 1280) : '/LOGO-AJDREW.png'}
                 alt=""
                 fill
                 className="object-cover opacity-10 blur-[8px]"
@@ -22,7 +23,7 @@ export const JuegoHero: React.FC<JuegoHeroProps> = ({ juego }) => {
                 <div className="relative w-40 h-40 md:w-52 md:h-52 rounded-full border-4 border-[var(--color-primary)]/20 p-2 bg-black/40 backdrop-blur-md shadow-2xl overflow-hidden transition-all duration-700 hover:scale-105 hover:border-[var(--color-primary)]/40">
                     <div className="w-full h-full rounded-full overflow-hidden relative">
                         <Image
-                            src={juego.image || '/placeholder-game.png'}
+                            src={juego.image ? catalogImage(juego.image, 416) : '/LOGO-AJDREW.png'}
                             alt={juego.nombre}
                             fill
                             className="object-cover"

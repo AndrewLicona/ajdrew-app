@@ -61,7 +61,7 @@ export class CalificacionesService {
     );
   }
 
-  async getRanking(tablaId?: string, juegoId?: string) {
-    return this.calificacionRepository.getRanking(tablaId, undefined, juegoId);
+  async getRanking(tablaId?: string, juegoId?: string, limit?: number, page = 1) {
+    return this.calificacionRepository.getRanking(tablaId, limit, juegoId, page);
   }
 }

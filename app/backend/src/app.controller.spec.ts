@@ -8,15 +8,24 @@ describe('AppController', () => {
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
       controllers: [AppController],
-      providers: [AppService],
+      providers: [
+        {
+          provide: AppService,
+          useValue: {
+            getDbStatus: jest.fn().mockResolvedValue({ status: 'OK' }),
+          },
+        },
+      ],
     }).compile();
 
     appController = app.get<AppController>(AppController);
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getDbStatus()).toBe('Hello World!');
+    it('returns the database status', async () => {
+      await expect(appController.getDbStatus()).resolves.toEqual({
+        status: 'OK',
+      });
     });
   });
 });

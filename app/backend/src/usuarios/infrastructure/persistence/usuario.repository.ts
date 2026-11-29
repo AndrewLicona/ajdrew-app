@@ -1,6 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
 
+const publicUserFields = {
+  id: true,
+  email: true,
+  nombre: true,
+  rol: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
 @Injectable()
 export class UsuarioRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -14,10 +23,10 @@ export class UsuarioRepository {
   }
 
   async create(data: any) {
-    return this.prisma.usuario.create({ data });
+    return this.prisma.usuario.create({ data, select: publicUserFields });
   }
 
   async findAll() {
-    return this.prisma.usuario.findMany(); // Sin contraseñas idealmente
+    return this.prisma.usuario.findMany({ select: publicUserFields });
   }
 }

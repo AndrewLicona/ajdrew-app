@@ -34,6 +34,14 @@ AJDREW es una plataforma integral de gestión de contenidos de videojuegos, cali
 ## 🛠️ Stack Tecnológico
 
 - **Backend**: NestJS, Prisma ORM, PostgreSQL, Fluent-FFmpeg, Cloudinary SDK.
-- **Frontend**: Next.js 14/15, Tailwind CSS, Framer Motion, Lucide React, SweetAlert2.
+- **Frontend**: Next.js 16, Tailwind CSS, Framer Motion, Lucide React, SweetAlert2.
 - **Contenerización**: Docker & Docker Compose para despliegue en producción.
 
+
+## Desarrollo local
+
+Usa pnpm 10.18.0 y Node.js 20 o posterior. Instala con `pnpm install --frozen-lockfile` y genera el cliente con `pnpm prisma:generate`. Con las variables de entorno y PostgreSQL configurados, inicia ambas aplicaciones con `pnpm dev`.
+
+Ejecuta `pnpm typecheck`, `pnpm test` y `pnpm --filter frontend lint` para revisar tipos, pruebas y lint.
+
+En producci?n, el arranque de Docker verifica y sincroniza el esquema con `prisma db push`. Si Prisma informa que el cambio exige p?rdida de datos, el arranque se detiene. Para crear el primer administrador configura `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el servicio backend y ejecuta `docker compose -f docker-compose.prod.yml exec backend node create-admin.js`.

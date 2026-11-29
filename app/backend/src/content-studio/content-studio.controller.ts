@@ -7,6 +7,8 @@ import {
   Body,
   Query,
   UseGuards,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -23,6 +25,7 @@ import { UpdateTemplateDto } from './application/dto/update-template.dto';
  * Todos los endpoints requieren JWT + rol ADMIN o EDITOR.
  */
 @Controller('content-studio')
+@UsePipes(new ValidationPipe({ whitelist: true }))
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class ContentStudioController {
   constructor(private readonly studio: ContentStudioService) {}

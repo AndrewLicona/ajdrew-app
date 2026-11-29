@@ -1,5 +1,6 @@
 // src/calificaciones/interfaces/calificaciones.controller.ts
 import {
+  BadRequestException,
   Controller,
   Get,
   Post,
@@ -72,8 +73,19 @@ export class CalificacionesController {
   async getRanking(
     @Query('tablaId') tablaId?: string,
     @Query('juegoId') juegoId?: string,
+    @Query('limit') limitParam?: string,
+    @Query('page') pageParam?: string,
   ) {
-    return this.calificacionesService.getRanking(tablaId, juegoId);
+    const limit = limitParam === undefined ? undefined : Number(limitParam);
+    const page = pageParam === undefined ? 1 : Number(pageParam);
+    if (
+      (limit !== undefined && (!Number.isInteger(limit) || limit < 1 || limit > 100)) ||
+      !Number.isSafeInteger(page) || page < 1 || page > 100_000
+    ) {
+      throw new BadRequestException('limit debe estar entre 1 y 100, y page entre 1 y 100000');
+    }
+    const pageSize = limit ?? (pageParam === undefined ? undefined : 20);
+    return this.calificacionesService.getRanking(tablaId, juegoId, pageSize, page);
   }
 
   @Get(':id')

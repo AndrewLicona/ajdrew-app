@@ -37,13 +37,6 @@ const baseOptions: RequestInit = {
   headers: getHeaders(),
 };
 
-// Opciones de fetch con caché
-const fetchOptions: RequestInit & { next?: { revalidate: number } } = {
-  ...baseOptions,
-  next: { revalidate: 30 },
-  cache: 'force-cache' as RequestCache
-};
-
 // Opciones sin caché
 const noCacheOptions: RequestInit = {
   ...baseOptions,
@@ -53,7 +46,7 @@ const noCacheOptions: RequestInit = {
 // ✅ Obtener juegos
 export async function fetchJuegos(): Promise<any[]> {
   try {
-    const response = await fetch(`${getApiUrl()}/juegos`, { ...baseOptions, cache: 'no-store' });
+    const response = await fetch(`${getApiUrl()}/juegos`);
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     return await response.json();
   } catch (error) {
@@ -65,7 +58,7 @@ export async function fetchJuegos(): Promise<any[]> {
 // ✅ Obtener categorías
 export async function fetchCategories(): Promise<Categoria[]> {
   try {
-    const response = await fetch(`${getApiUrl()}/categorias`, { ...baseOptions, cache: 'no-store' });
+    const response = await fetch(`${getApiUrl()}/categorias`);
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     return await response.json();
   } catch (error) {

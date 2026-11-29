@@ -1,26 +1,27 @@
 import { Metadata } from 'next';
 
 type Props = {
-    params: { id: string }
+    params: Promise<{ id: string }>
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { id } = await params;
     try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.INTERNAL_API_URL || 'http://localhost:3000/api';
-        const res = await fetch(`${apiUrl}/calificaciones/public`);
+        const res = await fetch(`${apiUrl}/tablas-calificacion`);
         if (res.ok) {
-            const data = await res.json();
-            const category = data.find((c: any) => c.id === params.id);
+            const data: { id: string; slug: string; nombre: string; image?: string | null }[] = await res.json();
+            const category = data.find((table) => table.id === id || table.slug === id);
             if (category) {
                 let ogImages: string[] = [];
-                if (category.imageUrl) {
-                    if (category.imageUrl.startsWith('[')) {
+                if (category.image) {
+                    if (category.image.startsWith('[')) {
                         try {
-                            const parsed = JSON.parse(category.imageUrl);
+                            const parsed = JSON.parse(category.image);
                             ogImages = parsed.map((u: string) => u.startsWith('http') || u.startsWith('/') || u.startsWith('data:') ? u : `data:image/png;base64,${u}`);
                         } catch {}
                     } else {
-                        ogImages = [category.imageUrl.startsWith('http') || category.imageUrl.startsWith('/') || category.imageUrl.startsWith('data:') ? category.imageUrl : `data:image/png;base64,${category.imageUrl}`];
+                        ogImages = [category.image.startsWith('http') || category.image.startsWith('/') || category.image.startsWith('data:') ? category.image : `data:image/png;base64,${category.image}`];
                     }
                 }
 

@@ -27,6 +27,8 @@ export class ScheduledPublicationsCron {
         estado: 'PROGRAMADO',
         programadoPara: { lte: now },
       },
+      orderBy: [{ programadoPara: 'asc' }, { id: 'asc' }],
+      select: { id: true },
       take: 50, // Procesar en lotes para no saturar
     });
 
@@ -38,14 +40,7 @@ export class ScheduledPublicationsCron {
 
     for (const pub of due) {
       try {
-        // Marcar como PENDIENTE — los listeners la procesarán
-        await this.prisma.socialPublication.update({
-          where: { id: pub.id },
-          data: { estado: 'PENDIENTE' },
-        });
-
-        // Reintentar la publicación
-        await this.studio.retryPublication(pub.id);
+        await this.studio.retryPublication(pub.id, now);
       } catch (error: any) {
         this.logger.error(
           `Error procesando publicación ${pub.id}: ${error.message}`,

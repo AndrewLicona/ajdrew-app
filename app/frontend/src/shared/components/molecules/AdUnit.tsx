@@ -22,10 +22,10 @@ export function AdUnit({ slot, format = 'auto', responsive = true, className = '
   useEffect(() => {
     if (!ADS_ENABLED || pushed.current) return;
     try {
-      // @ts-ignore
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
+      const adsWindow = window as Window & { adsbygoogle?: Record<string, never>[] };
+      (adsWindow.adsbygoogle ??= []).push({});
       pushed.current = true;
-    } catch (e) {
+    } catch {
       // silently ignore — ads blocked or not loaded
     }
   }, []);

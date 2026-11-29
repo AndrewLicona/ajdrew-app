@@ -10,7 +10,8 @@ export const size = {
 
 export const contentType = 'image/png';
 
-export default async function Image({ params }: { params: { slug: string } }) {
+export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params;
     let bracketName = 'Torneo';
     let tematica = 'Gaming';
     let estado = 'ACTIVO';
@@ -19,7 +20,7 @@ export default async function Image({ params }: { params: { slug: string } }) {
 
     try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.INTERNAL_API_URL || 'http://localhost:3000/api';
-        const res = await fetch(`${apiUrl}/votaciones/${params.slug}`);
+        const res = await fetch(`${apiUrl}/votaciones/${slug}`);
         if (res.ok) {
             const data = await res.json();
             tematica = data.tematica;
