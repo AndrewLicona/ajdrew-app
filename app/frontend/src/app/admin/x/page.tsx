@@ -39,7 +39,7 @@ export default function XAdminPage() {
     const [formLoading, setFormLoading] = useState(false);
 
     const fetchAccounts = async () => {
-        const primaryUrl = process.env.NEXT_PUBLIC_API_URL || '/api';
+        const primaryUrl = '/api';
         const fallbackUrl = '/api';
 
         const tryFetch = async (url: string) => {
@@ -81,7 +81,7 @@ export default function XAdminPage() {
         setFormLoading(true);
 
         try {
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/api';
+            const apiUrl = '/api';
             const res = await fetch(`${apiUrl}/admin/x/accounts`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -126,7 +126,7 @@ export default function XAdminPage() {
     };
 
     const handleToggle = async (account: XAccount) => {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/api';
+        const apiUrl = '/api';
         await fetch(`${apiUrl}/admin/x/accounts/${account.id}`, {
             method: 'PATCH', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ isActive: !account.isActive }),
@@ -150,7 +150,7 @@ export default function XAdminPage() {
 
         if (result.isConfirmed) {
             try {
-                const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/api';
+                const apiUrl = '/api';
                 await fetch(`${apiUrl}/admin/x/accounts/${id}`, {
                     method: 'DELETE'
                 });
@@ -173,7 +173,7 @@ export default function XAdminPage() {
 
     const handleTest = async (id: string) => {
         try {
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL || '/api';
+            const apiUrl = '/api';
             const res = await fetch(`${apiUrl}/admin/x/accounts/${id}/test`, {
                 method: 'POST'
             });

@@ -66,11 +66,9 @@ export default function TutorialesAdminPage() {
         setLoading(true);
         try {
             const [resTutorials, resJuegos, resCats] = await Promise.all([
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/tutoriales/admin`, {
-                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-                }),
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos`),
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/categorias`)
+                fetch(`/api/tutoriales/admin`),
+                fetch(`/api/juegos`),
+                fetch(`/api/categorias`)
             ]);
 
             const tutorialsData = await resTutorials.json();
@@ -93,8 +91,8 @@ export default function TutorialesAdminPage() {
     const handleSave = async (data: any) => {
         try {
             const url = editingTutorial
-                ? `${process.env.NEXT_PUBLIC_API_URL}/tutoriales/${editingTutorial.id}`
-                : `${process.env.NEXT_PUBLIC_API_URL}/tutoriales`;
+                ? `/api/tutoriales/${editingTutorial.id}`
+                : `/api/tutoriales`;
 
             const method = editingTutorial ? 'PATCH' : 'POST';
 
@@ -102,7 +100,6 @@ export default function TutorialesAdminPage() {
                 method,
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
                 },
                 body: JSON.stringify(data),
             });
@@ -127,9 +124,9 @@ export default function TutorialesAdminPage() {
 
     const handleToggleBoolean = async (id: string, field: 'activo' | 'destacado', currentValue: boolean) => {
         try {
-            await fetch(`${process.env.NEXT_PUBLIC_API_URL}/tutoriales/${id}`, {
+            await fetch(`/api/tutoriales/${id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ [field]: !currentValue })
             });
             // Update local state for immediate feedback
@@ -154,9 +151,8 @@ export default function TutorialesAdminPage() {
 
         if (result.isConfirmed) {
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/tutoriales/${id}`, {
+                const response = await fetch(`/api/tutoriales/${id}`, {
                     method: 'DELETE',
-                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
                 });
 
                 if (response.ok) {

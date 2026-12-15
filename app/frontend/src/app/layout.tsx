@@ -1,6 +1,5 @@
 import { ThemeProvider } from "@/app/components/theme-provider";
 import { ThemeSelector } from "@/shared/components/molecules/ThemeSelector";
-import { CookieBanner } from "@/shared/components/organisms/CookieBanner";
 
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -58,8 +57,6 @@ export default function RootLayout({
           <PublicLayoutWrapper>
             {children}
           </PublicLayoutWrapper>
-          {/* Banner de cookies — siempre activo, requerido por ley */}
-          <CookieBanner />
         </ThemeProvider>
       </body>
     </html>

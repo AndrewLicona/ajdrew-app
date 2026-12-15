@@ -1,5 +1,7 @@
 'use client';
 
+import { SocialOAuthConnect } from '@/shared/components/molecules/SocialOAuthConnect';
+
 import React, { useEffect, useState } from 'react';
 import { Facebook, Plus, Trash2, CheckCircle, Info, ExternalLink, Send, Edit3, Power } from 'lucide-react';
 import Swal from 'sweetalert2';
@@ -137,7 +139,9 @@ export default function FacebookAdminPage() {
                         <p className="text-sm text-[var(--color-text-secondary)]">Publicación automática en tus páginas de Facebook</p>
                     </div>
                 </div>
-                <button
+                <div className="space-y-3">
+                    <SocialOAuthConnect provider="facebook" />
+                    <button type="button"
                     onClick={() => {
                         if (showForm) {
                             setEditingId(null);
@@ -145,11 +149,11 @@ export default function FacebookAdminPage() {
                         }
                         setShowForm(!showForm);
                     }}
-                    className="flex items-center justify-center gap-2 px-6 py-3 bg-[var(--color-primary)] text-white font-black uppercase text-xs tracking-widest rounded-2xl hover:scale-105 transition-all shadow-lg shadow-[var(--color-primary)]/20 active:scale-95"
-                >
-                    {showForm ? <Trash2 size={18} /> : <Plus size={18} />}
-                    {showForm ? 'Cancelar' : 'Conectar Página'}
-                </button>
+                        className="text-sm text-zinc-300 underline-offset-4 hover:underline"
+                    >
+                        {showForm ? 'Cerrar configuración manual' : 'Configurar manualmente'}
+                    </button>
+                </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

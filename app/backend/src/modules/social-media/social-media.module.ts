@@ -19,6 +19,8 @@ import { VsImageGenerator } from './generators/vs-image.generator';
 import { ContentStudioModule } from '../../content-studio/content-studio.module';
 import { SocialTextBuilder } from '../../content-studio/text-builder.service';
 import { AnalyticsCronService } from './cron/analytics-cron.service';
+import { SocialOAuthController } from './controllers/social-oauth.controller';
+import { SocialOAuthService } from './services/social-oauth.service';
 
 @Module({
   imports: [
@@ -31,6 +33,7 @@ import { AnalyticsCronService } from './cron/analytics-cron.service';
     AdminMetaController,
     AdminYoutubeController,
     SocialMediaController,
+    SocialOAuthController,
   ],
   providers: [
     PrismaService,
@@ -46,6 +49,7 @@ import { AnalyticsCronService } from './cron/analytics-cron.service';
     VsImageGenerator,
     SocialTextBuilder,
     AnalyticsCronService,
+    SocialOAuthService,
   ],
   exports: [
     DiscordService,

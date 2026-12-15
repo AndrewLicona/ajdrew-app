@@ -45,8 +45,8 @@ export default function TablasCalificacionesAdminPage() {
         setLoading(true);
         try {
             const [juegosRes, tablasRes] = await Promise.all([
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos`),
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/tablas-calificacion`)
+                fetch(`/api/juegos`),
+                fetch(`/api/tablas-calificacion`)
             ]);
             setJuegos(await juegosRes.json());
             setTablas(await tablasRes.json());
@@ -65,12 +65,12 @@ export default function TablasCalificacionesAdminPage() {
             const payload = { ...data };
             if (!payload.categoriaId) delete payload.categoriaId;
             const url = editingTabla
-                ? `${process.env.NEXT_PUBLIC_API_URL}/tablas-calificacion/${editingTabla.id}`
-                : `${process.env.NEXT_PUBLIC_API_URL}/tablas-calificacion`;
+                ? `/api/tablas-calificacion/${editingTabla.id}`
+                : `/api/tablas-calificacion`;
             const method = editingTabla ? 'PATCH' : 'POST';
             const response = await fetch(url, {
                 method,
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
             });
             if (response.ok) {
@@ -99,9 +99,8 @@ export default function TablasCalificacionesAdminPage() {
         });
         if (result.isConfirmed) {
             try {
-                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/tablas-calificacion/${id}`, {
+                const res = await fetch(`/api/tablas-calificacion/${id}`, {
                     method: 'DELETE',
-                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
                 });
                 if (res.ok) { Swal.fire('Eliminada', '', 'success'); fetchData(); }
                 else Swal.fire('Error', 'No se pudo eliminar.', 'error');
@@ -111,7 +110,7 @@ export default function TablasCalificacionesAdminPage() {
 
     const handleEditClick = async (tabla: TablaCalificacion) => {
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/tablas-calificacion/${tabla.slug}`);
+            const res = await fetch(`/api/tablas-calificacion/${tabla.slug}`);
             if (res.ok) {
                 const detailed = await res.json();
                 const itemIds = detailed.items ? detailed.items.map((ti: any) => ti.itemId) : [];

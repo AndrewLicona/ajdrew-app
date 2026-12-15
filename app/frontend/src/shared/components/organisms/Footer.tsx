@@ -1,48 +1,15 @@
 'use client'
 
-import { FaFacebook, FaInstagram, FaYoutube } from "react-icons/fa"
-import { SiTiktok } from "react-icons/si"
-import { FaXTwitter } from "react-icons/fa6"
+import { FaYoutube } from "react-icons/fa"
 
 const Footer: React.FC = () => {
   const socialLinks = [
     {
-      href: "https://www.facebook.com",
-      icon: FaFacebook,
-      size: 24,
-      label: "Facebook"
-    },
-    {
-      href: "https://x.com",
-      icon: FaXTwitter,
-      size: 22,
-      label: "X (Twitter)"
-    },
-    {
-      href: "https://www.instagram.com",
-      icon: FaInstagram,
-      size: 24,
-      label: "Instagram"
-    },
-    {
-      href: "https://www.youtube.com/@canal1",
+      href: "https://www.youtube.com/channel/UCVrTKrp-wbORYB-gRQ5XoLQ",
       icon: FaYoutube,
-      size: 24,
-      label: "YouTube Principal"
+      label: "AJDREW en YouTube"
     },
-    {
-      href: "https://www.youtube.com/@canal2",
-      icon: FaYoutube,
-      size: 24,
-      label: "YouTube Secundario"
-    },
-    {
-      href: "https://www.tiktok.com",
-      icon: SiTiktok,
-      size: 24,
-      label: "TikTok"
-    },
-  ]
+  ];
 
   return (
     <footer className="bg-[var(--color-card)]/90 backdrop-blur-xl border-t-2 border-white/5 pt-10 pb-32 md:py-12 w-full mt-auto">
@@ -80,19 +47,11 @@ const Footer: React.FC = () => {
           {/* Enlaces legales - Derecha en desktop */}
           <div className="flex flex-col sm:flex-row items-center justify-center md:justify-end gap-4 sm:gap-6 order-2 md:order-3">
             <a
-              href="/privacy"
+              href="/privacidad"
               className="text-xs md:text-sm font-bold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] 
                 transition-colors duration-200 uppercase tracking-wide"
             >
               Política de Privacidad
-            </a>
-            <span className="hidden sm:inline text-[var(--color-text-secondary)] opacity-30">•</span>
-            <a
-              href="/terms"
-              className="text-xs md:text-sm font-bold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] 
-                transition-colors duration-200 uppercase tracking-wide"
-            >
-              Términos de servicio
             </a>
             <span className="hidden sm:inline text-[var(--color-text-secondary)] opacity-30">•</span>
             <a

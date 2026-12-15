@@ -19,10 +19,10 @@ export class AuthService {
     return null;
   }
 
-  async login(user: any) {
+  async login(user: any, expiresIn: '8h' | '7d' = '7d') {
     const payload = { email: user.email, sub: user.id, rol: user.rol };
     return {
-      access_token: this.jwtService.sign(payload),
+      access_token: this.jwtService.sign(payload, { expiresIn }),
       user: {
         id: user.id,
         email: user.email,

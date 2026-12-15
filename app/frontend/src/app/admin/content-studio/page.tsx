@@ -35,11 +35,6 @@ export default function ContentStudioDashboard() {
   }, [filterEstado]);
 
   const loadPublications = async () => {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-    if (!token) {
-      setLoading(false);
-      return;
-    }
 
     setLoading(true);
     try {

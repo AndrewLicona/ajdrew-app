@@ -72,8 +72,8 @@ export default function SorteosAdminPage() {
         setLoading(true);
         try {
             const [resSorteos, resJuegos] = await Promise.all([
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/sorteos`),
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos`)
+                fetch(`/api/sorteos`),
+                fetch(`/api/juegos`)
             ]);
             setSorteos(await resSorteos.json());
             setJuegos(await resJuegos.json());
@@ -90,13 +90,13 @@ export default function SorteosAdminPage() {
 
     const handleSave = async (data: any) => {
         try {
-            const url = editingSorteo ? `${process.env.NEXT_PUBLIC_API_URL}/sorteos/${editingSorteo.id}` : `${process.env.NEXT_PUBLIC_API_URL}/sorteos`;
+            const url = editingSorteo ? `/api/sorteos/${editingSorteo.id}` : `/api/sorteos`;
             const method = editingSorteo ? 'PATCH' : 'POST';
             if (!data.juegoId) delete data.juegoId;
 
             const response = await fetch(url, {
                 method,
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data),
             });
 
@@ -145,9 +145,9 @@ export default function SorteosAdminPage() {
         if (!selectedForManual) return;
 
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/sorteos/${selectedForManual.id}/finalizar-manual`, {
+            const response = await fetch(`/api/sorteos/${selectedForManual.id}/finalizar-manual`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(manualWinners),
             });
 
@@ -177,9 +177,8 @@ export default function SorteosAdminPage() {
 
         if (result.isConfirmed) {
             try {
-                await fetch(`${process.env.NEXT_PUBLIC_API_URL}/sorteos/${id}`, {
+                await fetch(`/api/sorteos/${id}`, {
                     method: 'DELETE',
-                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
                 });
                 fetchData();
                 Swal.fire('Eliminado', '', 'success');
@@ -521,9 +520,8 @@ export default function SorteosAdminPage() {
                                 numWinners={selectedForManual.numGanadores || 1}
                                 onComplete={async (winners) => {
                                     try {
-                                        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/sorteos/${selectedForManual.id}/elegir-ganadores`, {
+                                        const response = await fetch(`/api/sorteos/${selectedForManual.id}/elegir-ganadores`, {
                                             method: 'POST',
-                                            headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
                                         });
                                         if (response.ok) {
                                             Swal.fire('¡Éxito!', 'Los ganadores han sido seleccionados.', 'success');

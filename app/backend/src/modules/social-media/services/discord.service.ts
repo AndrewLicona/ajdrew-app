@@ -33,7 +33,7 @@ export class DiscordService {
       .map((url) => url.trim())
       .filter((url) => url.startsWith('https://discord.com/api/webhooks/'));
 
-    const webhooks = dbWebhooks.map((w) => ({ url: w.webhookUrl, id: w.id }));
+    const webhooks = dbWebhooks.map((w) => ({ url: readCredential(w.webhookUrl), id: w.id }));
 
     for (const url of envUrls) {
       if (!webhooks.some((w) => w.url === url)) {
@@ -400,3 +400,4 @@ export class DiscordService {
     }
   }
 }
+import { readCredential } from './social-credentials';

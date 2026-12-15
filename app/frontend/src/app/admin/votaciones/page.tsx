@@ -112,8 +112,8 @@ export default function VotacionesAdminPage() {
     const fetchData = async () => {
         try {
             const [resBrackets, resJuegos] = await Promise.all([
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/votaciones`),
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos`)
+                fetch(`/api/votaciones`),
+                fetch(`/api/juegos`)
             ]);
             const bracketsData = await resBrackets.json();
             setBrackets(Array.isArray(bracketsData) ? bracketsData : []);
@@ -132,12 +132,12 @@ export default function VotacionesAdminPage() {
     const handleSave = async (data: any) => {
         try {
             if (data.categoriaId === '') data.categoriaId = null;
-            const url = editingBracket ? `${process.env.NEXT_PUBLIC_API_URL}/votaciones/${editingBracket.id}` : `${process.env.NEXT_PUBLIC_API_URL}/votaciones`;
+            const url = editingBracket ? `/api/votaciones/${editingBracket.id}` : `/api/votaciones`;
             const method = editingBracket ? 'PATCH' : 'POST';
 
             const response = await fetch(url, {
                 method,
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data),
             });
 
@@ -157,9 +157,9 @@ export default function VotacionesAdminPage() {
 
     const handleStatusChange = async (id: string, newStatus: string) => {
         try {
-            await fetch(`${process.env.NEXT_PUBLIC_API_URL}/votaciones/${id}`, {
+            await fetch(`/api/votaciones/${id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ estado: newStatus })
             });
             fetchData();
@@ -193,9 +193,9 @@ export default function VotacionesAdminPage() {
         });
 
         if (isDenied) {
-            await fetch(`${process.env.NEXT_PUBLIC_API_URL}/votaciones/${id}`, {
+            await fetch(`/api/votaciones/${id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ proximoCierreAt: null }),
             });
             Swal.fire({ title: 'Programación eliminada', icon: 'success', toast: true, position: 'top-end', showConfirmButton: false, timer: 2500, background: '#0a0f0a', color: '#fff' });
@@ -206,9 +206,9 @@ export default function VotacionesAdminPage() {
         if (!isConfirmed || !datetime) return;
 
         const scheduledAt = new Date(datetime).toISOString();
-        await fetch(`${process.env.NEXT_PUBLIC_API_URL}/votaciones/${id}`, {
+        await fetch(`/api/votaciones/${id}`, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ proximoCierreAt: scheduledAt }),
         });
         Swal.fire({
@@ -221,9 +221,9 @@ export default function VotacionesAdminPage() {
 
     const handleToggleActive = async (id: string, currentStatus: boolean) => {
         try {
-            await fetch(`${process.env.NEXT_PUBLIC_API_URL}/votaciones/${id}`, {
+            await fetch(`/api/votaciones/${id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ activa: !currentStatus })
             });
             fetchData();
@@ -245,9 +245,8 @@ export default function VotacionesAdminPage() {
 
         if (result.isConfirmed) {
             try {
-                await fetch(`${process.env.NEXT_PUBLIC_API_URL}/votaciones/${id}/delete`, {
+                await fetch(`/api/votaciones/${id}/delete`, {
                     method: 'POST',
-                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
                 });
                 fetchData();
                 Swal.fire('Eliminado', '', 'success');
@@ -439,7 +438,7 @@ export default function VotacionesAdminPage() {
                                                                         color: '#fff'
                                                                     });
                                                                     if (res.isConfirmed) {
-                                                                        try { await fetch(`${process.env.NEXT_PUBLIC_API_URL}/votaciones/${bracket.id}/advance-round`, { method: 'POST', headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } }); fetchData(); } catch (e) { }
+                                                                        try { await fetch(`/api/votaciones/${bracket.id}/advance-round`, { method: 'POST' }); fetchData(); } catch (e) { }
                                                                     }
                                                                 }}
                                                                 className="px-2 py-0.5 bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white text-[7px] font-black uppercase rounded border border-[var(--color-primary)]/20 transition-all flex items-center gap-1"

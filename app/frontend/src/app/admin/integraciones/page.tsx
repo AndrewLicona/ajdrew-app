@@ -17,54 +17,51 @@ import {
 import Link from 'next/link';
 
 interface IntegrationStatus {
-    connected: boolean;
     count: number;
-    loading: boolean;
+    needsReconnect: boolean;
+    total: number;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
+const API_URL = '/api';
 
-async function fetchCount(url: string): Promise<number> {
+async function fetchStatus(url: string, signal: AbortSignal): Promise<IntegrationStatus | null> {
     try {
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) return 0;
+        const res = await fetch(url, { cache: 'no-store', signal });
+        if (!res.ok) return null;
         const data = await res.json();
-        return Array.isArray(data) ? data.filter((d: { isActive?: boolean }) => d.isActive !== false).length : 0;
+        if (!Array.isArray(data)) return null;
+        const active = data.filter((account: { isActive: boolean }) => account.isActive);
+        return {
+            count: active.filter(account => !account.needsReconnect).length,
+            needsReconnect: active.some(account => account.needsReconnect),
+            total: data.length,
+        };
     } catch {
-        return 0;
+        return null;
     }
 }
 
 export default function IntegrationsPage() {
-    const [statuses, setStatuses] = useState<Record<string, IntegrationStatus>>({
-        discord: { connected: false, count: 0, loading: true },
-        x: { connected: false, count: 0, loading: true },
-        facebook: { connected: false, count: 0, loading: true },
-        instagram: { connected: false, count: 0, loading: true },
-        youtube: { connected: false, count: 0, loading: true },
-    });
+    const [statuses, setStatuses] = useState<Record<string, IntegrationStatus | null>>({});
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
+        const controller = new AbortController();
+        const check = (path: string) => fetchStatus(`${API_URL}${path}`, controller.signal);
         const checkAll = async () => {
             const [discord, x, facebook, instagram, youtube] = await Promise.all([
-                fetchCount(`${API_URL}/admin/discord/webhooks`),
-                fetchCount(`${API_URL}/admin/x/accounts`),
-                fetchCount(`${API_URL}/admin/social/meta/facebook/accounts`),
-                fetchCount(`${API_URL}/admin/social/meta/instagram/accounts`),
-                fetchCount(`${API_URL}/admin/social/youtube/accounts`),
+                check('/admin/discord/webhooks'),
+                check('/admin/x/accounts'),
+                check('/admin/social/meta/facebook/accounts'),
+                check('/admin/social/meta/instagram/accounts'),
+                check('/admin/social/youtube/accounts'),
             ]);
-
-            setStatuses({
-                discord: { connected: discord > 0, count: discord, loading: false },
-                x: { connected: x > 0, count: x, loading: false },
-                facebook: { connected: facebook > 0, count: facebook, loading: false },
-                instagram: { connected: instagram > 0, count: instagram, loading: false },
-                youtube: { connected: youtube > 0, count: youtube, loading: false },
-            });
+            if (!controller.signal.aborted) setStatuses({ discord, x, facebook, instagram, youtube });
         };
 
-        checkAll();
-    }, []);
+        void checkAll();
+        return () => controller.abort();
+    }, [attempt]);
 
     const integrations = [
         {
@@ -129,7 +126,7 @@ export default function IntegrationsPage() {
         }
     ];
 
-    const connectedCount = Object.values(statuses).filter(s => s.connected).length;
+    const connectedCount = Object.values(statuses).filter(status => (status?.count ?? 0) > 0).length;
 
     return (
         <div className="space-y-8 animate-in fade-in duration-500">
@@ -147,17 +144,23 @@ export default function IntegrationsPage() {
                 <div className="flex items-center gap-2 px-4 py-2 bg-white/5 rounded-2xl border border-white/10">
                     <div className={`w-2 h-2 rounded-full ${connectedCount > 0 ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]' : 'bg-white/20'}`} />
                     <span className="text-xs font-black uppercase tracking-widest text-white/60">
-                        {connectedCount} / {integrations.length} activas
+                        {connectedCount} redes habilitadas
                     </span>
                 </div>
             </div>
+            {Object.values(statuses).includes(null) && (
+                <button type="button" className="rounded-lg border border-white/20 px-4 py-2 text-sm text-white hover:bg-white/10"
+                    onClick={() => { setStatuses({}); setAttempt(previous => previous + 1); }}>
+                    Volver a consultar
+                </button>
+            )}
 
             {/* Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {integrations.map((item) => {
                     const status = statuses[item.key];
-                    const isConnected = status.connected;
-                    const isLoading = status.loading;
+                    const isConnected = Boolean(status?.count);
+                    const isLoading = status === undefined;
 
                     return (
                         <Link
@@ -178,6 +181,10 @@ export default function IntegrationsPage() {
                                     <div className="flex items-center gap-1.5 px-3 py-1 bg-white/5 text-white/30 rounded-full text-[10px] font-black uppercase tracking-widest">
                                         <Loader2 size={10} className="animate-spin" /> Verificando
                                     </div>
+                                ) : status === null || status.needsReconnect ? (
+                                    <span className="rounded-full bg-amber-400/10 px-3 py-1 text-xs text-amber-200">
+                                        {status === null ? 'No se pudo verificar' : 'Requiere reconexión'}
+                                    </span>
                                 ) : isConnected ? (
                                     <div className="flex items-center gap-1.5 px-3 py-1 bg-green-500/10 text-green-400 rounded-full text-[10px] font-black uppercase tracking-widest border border-green-500/20">
                                         <CheckCircle size={10} />
@@ -186,7 +193,7 @@ export default function IntegrationsPage() {
                                 ) : (
                                     <div className="flex items-center gap-1.5 px-3 py-1 bg-white/5 text-white/30 rounded-full text-[10px] font-black uppercase tracking-widest border border-white/5">
                                         <XCircle size={10} />
-                                        Sin conectar
+                                        {status.total ? 'Desactivada' : 'Sin cuentas guardadas'}
                                     </div>
                                 )}
                             </div>
@@ -200,7 +207,7 @@ export default function IntegrationsPage() {
 
                             <div className="mt-auto flex items-center justify-between pt-4 border-t border-white/5 opacity-50 group-hover:opacity-100 transition-opacity">
                                 <span className="text-[10px] font-black uppercase tracking-widest text-[var(--color-text-secondary)]">
-                                    {isConnected ? 'Gestionar' : 'Configurar'}
+                                    {status?.total ? 'Gestionar' : 'Configurar'}
                                 </span>
                                 <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-white">
                                     <ArrowRight size={16} />

@@ -1,4 +1,7 @@
-import { Controller, Get, Post, Param, Query, Res } from '@nestjs/common';
+import { Controller, Get, Post, Param, Query, Res, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../../../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../../../auth/guards/roles.guard';
+import { Roles } from '../../../auth/guards/roles.decorator';
 import { Response } from 'express';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { BracketMediaService } from '../services/bracket-media.service';
@@ -49,6 +52,8 @@ export class SocialMediaController {
   }
 
   @Post('ranking/:categoriaId/publish')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
   async publishRankingManually(@Param('categoriaId') categoriaId: string) {
     this.eventEmitter.emit('social.ranking.updated', { categoriaId });
     return {

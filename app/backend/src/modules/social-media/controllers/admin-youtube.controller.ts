@@ -7,13 +7,24 @@ import {
   Delete,
   Param,
   Query,
+  Req,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { YoutubeService } from '../services/youtube.service';
-import { Response } from 'express';
+import type { Request, Response } from 'express';
+import { JwtAuthGuard } from '../../../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../../../auth/guards/roles.guard';
+import { Roles } from '../../../auth/guards/roles.decorator';
+import { createOAuthState, verifyOAuthState } from '../../../auth/session-cookie';
+
+const oauthCookie = 'ajdrew_youtube_state';
+const publicAccount = { id: true, name: true, channelId: true, isActive: true, needsReconnect: true, createdAt: true } as const;
 
 @Controller('admin/social/youtube')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN')
 export class AdminYoutubeController {
   constructor(
     private prisma: PrismaService,
@@ -22,15 +33,10 @@ export class AdminYoutubeController {
 
   @Get('accounts')
   async getAccounts() {
-    const accounts = await this.prisma.youtubeAccount.findMany({
+    return this.prisma.youtubeAccount.findMany({
+      select: publicAccount,
       orderBy: { createdAt: 'desc' },
     });
-
-    // Transform BigInt to Number/String for JSON serialization
-    return accounts.map((acc) => ({
-      ...acc,
-      expiryDate: acc.expiryDate ? Number(acc.expiryDate) : null,
-    }));
   }
 
   @Patch('accounts/:id')
@@ -41,32 +47,32 @@ export class AdminYoutubeController {
     return this.prisma.youtubeAccount.update({
       where: { id },
       data: { isActive: body.isActive },
+      select: publicAccount,
     });
   }
 
   @Delete('accounts/:id')
   async deleteAccount(@Param('id') id: string) {
-    return this.prisma.youtubeAccount.delete({ where: { id } });
+    return this.prisma.youtubeAccount.delete({ where: { id }, select: { id: true } });
   }
 
   @Get('auth-url')
-  async getAuthUrl() {
-    const url = await this.youtubeService.getAuthUrl();
+  async getAuthUrl(@Res({ passthrough: true }) response: Response) {
+    const url = await this.youtubeService.getAuthUrl(createOAuthState(response, oauthCookie));
     return { url };
   }
 
   @Get('callback')
-  async handleCallback(@Query('code') code: string, @Res() res: Response) {
+  async handleCallback(@Query('code') code: string, @Req() request: Request, @Res() res: Response) {
+    const frontendUrl = process.env.FRONTEND_URL || 'https://ajdrew.site';
+    if (!verifyOAuthState(request, res, oauthCookie) || !code) {
+      return res.redirect(`${frontendUrl}/admin/youtube?error=authorization_failed`);
+    }
     try {
       await this.youtubeService.handleCallback(code);
-      // Redirect back to frontend admin page
-      const frontendUrl = process.env.FRONTEND_URL || 'https://ajdrew.site';
       return res.redirect(`${frontendUrl}/admin/youtube?success=true`);
-    } catch (error: any) {
-      const frontendUrl = process.env.FRONTEND_URL || 'https://ajdrew.site';
-      return res.redirect(
-        `${frontendUrl}/admin/youtube?error=${encodeURIComponent(error.message)}`,
-      );
+    } catch {
+      return res.redirect(`${frontendUrl}/admin/youtube?error=authorization_failed`);
     }
   }
 

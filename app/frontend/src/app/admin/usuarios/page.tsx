@@ -22,12 +22,7 @@ export default function UsuariosPage() {
 
     const fetchUsuarios = async () => {
         try {
-            const token = localStorage.getItem('token');
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/usuarios`, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            });
+            const res = await fetch(`/api/usuarios`);
             if (res.ok) {
                 const data = await res.json();
                 setUsuarios(data);
@@ -46,12 +41,10 @@ export default function UsuariosPage() {
         e.preventDefault();
         setIsSaving(true);
         try {
-            const token = localStorage.getItem('token');
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/usuarios`, {
+            const res = await fetch(`/api/usuarios`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify(formData)
             });

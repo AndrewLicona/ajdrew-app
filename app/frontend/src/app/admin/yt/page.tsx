@@ -21,16 +21,7 @@ interface YTViaje {
   _count?: { visitas: number };
 }
 
-const API = process.env.NEXT_PUBLIC_API_URL;
-
-function authHeaders(): Record<string, string> {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-  return headers;
-}
+const API = '/api';
 
 const EMPTY: Partial<YTViaje> = {
   slug: '', titulo: '', descripcion: '', youtubeUrl: '', recursoTipo: '', recursoId: '', activo: true,
@@ -47,7 +38,7 @@ export default function YTViajesAdminPage() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API}/yt`, { headers: authHeaders() });
+      const res = await fetch(`${API}/yt`, { headers: { 'Content-Type': 'application/json' } });
       if (res.ok) setViajes(await res.json());
     } finally {
       setLoading(false);
@@ -66,7 +57,7 @@ export default function YTViajesAdminPage() {
       const isEdit = !!editing.id;
       const url = isEdit ? `${API}/yt/${editing.id}` : `${API}/yt`;
       const method = isEdit ? 'PUT' : 'POST';
-      const res = await fetch(url, { method, headers: authHeaders(), body: JSON.stringify(editing) });
+      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(editing) });
       if (res.ok) { setShowForm(false); load(); }
       else {
         const err = await res.json().catch(() => ({}));
@@ -85,7 +76,7 @@ export default function YTViajesAdminPage() {
       confirmButtonText: 'Sí, eliminar', cancelButtonText: 'Cancelar',
     });
     if (!isConfirmed) return;
-    await fetch(`${API}/yt/${v.id}`, { method: 'DELETE', headers: authHeaders() });
+    await fetch(`${API}/yt/${v.id}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' } });
     load();
   };
 

@@ -1,11 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
 import axios from 'axios';
+import { metaGraphVersion } from './social-oauth.service';
 
 @Injectable()
 export class MetaService {
   private readonly logger = new Logger(MetaService.name);
-  private readonly graphBaseUrl = 'https://graph.facebook.com/v19.0';
+  private readonly graphBaseUrl = 'https://graph.facebook.com/' + metaGraphVersion();
 
   constructor(private prisma: PrismaService) {}
 
@@ -122,7 +123,7 @@ export class MetaService {
         {
           url: imageUrl,
           message: text,
-          access_token: account.pageAccessToken,
+          access_token: readCredential(account.pageAccessToken),
         },
       );
 
@@ -188,7 +189,7 @@ export class MetaService {
         {
           image_url: imageUrl,
           caption: text,
-          access_token: account.pageAccessToken,
+          access_token: readCredential(account.pageAccessToken),
         },
       );
 
@@ -200,7 +201,7 @@ export class MetaService {
         `${this.graphBaseUrl}/${account.igAccountId}/media_publish`,
         {
           creation_id: creationId,
-          access_token: account.pageAccessToken,
+          access_token: readCredential(account.pageAccessToken),
         },
       );
 
@@ -497,3 +498,4 @@ export class MetaService {
     };
   }
 }
+import { readCredential } from './social-credentials';

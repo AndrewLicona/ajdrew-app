@@ -83,12 +83,12 @@ export const BracketForm: React.FC<BracketFormProps> = ({
             setLoadingItems(true);
             try {
                 // Fetch Categories for the game first
-                const resJuego = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos/${formData.juegoId}`);
+                const resJuego = await fetch(`/api/juegos/${formData.juegoId}`);
                 if (!resJuego.ok) throw new Error('Error al cargar juego');
                 const juegoData = await resJuego.json();
 
                 // Fetch ALL items for the game (global picker)
-                const resAllItems = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/items-calificables?juegoId=${formData.juegoId}`);
+                const resAllItems = await fetch(`/api/items-calificables?juegoId=${formData.juegoId}`);
                 const itemsData = await resAllItems.json();
 
                 if (juegoData.categorias) {
@@ -118,11 +118,10 @@ export const BracketForm: React.FC<BracketFormProps> = ({
         if (!editingItem) return;
         setCreatingItem(true);
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/items-calificables/${editingItem.id}`, {
+            const res = await fetch(`/api/items-calificables/${editingItem.id}`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
                 },
                 body: JSON.stringify({
                     nombre: editingItem.nombre,
@@ -146,11 +145,10 @@ export const BracketForm: React.FC<BracketFormProps> = ({
 
         setCreatingItem(true);
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/items-calificables`, {
+            const response = await fetch(`/api/items-calificables`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
                 },
                 body: JSON.stringify({
                     nombre: newItemName,
@@ -203,7 +201,7 @@ export const BracketForm: React.FC<BracketFormProps> = ({
             batchFormData.append('file', (item as any).file);
 
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/media/upload?folder=items`, {
+                const response = await fetch(`/api/media/upload?folder=items`, {
                     method: 'POST',
                     body: batchFormData,
                 });
@@ -229,11 +227,10 @@ export const BracketForm: React.FC<BracketFormProps> = ({
             for (const item of batchItems) {
                 if (!item.nombre.trim() || item.uploading || !item.image) continue;
 
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/items-calificables`, {
+                const response = await fetch(`/api/items-calificables`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${localStorage.getItem('token')}`
                     },
                     body: JSON.stringify({
                         nombre: item.nombre,

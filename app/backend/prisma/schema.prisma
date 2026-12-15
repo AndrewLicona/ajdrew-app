@@ -416,6 +416,7 @@ model YoutubeAccount {
   channelId    String
   accessToken  String   @db.Text
   refreshToken String   @db.Text
+  needsReconnect Boolean @default(false)
   expiryDate   BigInt?
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())

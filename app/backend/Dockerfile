@@ -52,4 +52,4 @@ RUN mkdir -p /app/app/backend/public && \
 WORKDIR /app/app/backend
 
 EXPOSE 3000
-CMD ["sh", "-c", "npx prisma db push && exec node dist/main.js"]
+CMD ["sh", "-c", "npx prisma db push && npx prisma db execute --schema prisma/schema.prisma --file prisma/catalog-football.sql && exec node dist/main.js"]

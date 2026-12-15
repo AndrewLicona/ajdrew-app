@@ -7,13 +7,27 @@ import {
   Body,
   Param,
   UseGuards,
+  BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
+import { JwtAuthGuard } from '../../../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../../../auth/guards/roles.guard';
+import { Roles } from '../../../auth/guards/roles.decorator';
 import { DiscordService } from '../services/discord.service';
-// import { AdminGuard } from '@/auth/guards/admin.guard'; // Uncomment when Auth is ready
+import { readCredential, sealCredential } from '../services/social-credentials';
+
+const publicWebhook = { id: true, name: true, isActive: true, createdAt: true, lastPublishedAt: true } as const;
+
+function discordWebhook(url: string) {
+  if (typeof url !== 'string' || !/^https:\/\/(?:discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[\w-]+$/.test(url)) {
+    throw new BadRequestException('Usa la URL oficial del webhook de Discord');
+  }
+  return url;
+}
 
 @Controller('admin/discord')
-// @UseGuards(AdminGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN')
 export class AdminDiscordController {
   constructor(
     private prisma: PrismaService,
@@ -23,6 +37,7 @@ export class AdminDiscordController {
   @Get('webhooks')
   async getWebhooks() {
     return this.prisma.discordWebhook.findMany({
+      select: publicWebhook,
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -30,9 +45,10 @@ export class AdminDiscordController {
   @Post('webhooks')
   async createWebhook(@Body() body: { name: string; webhookUrl: string }) {
     return this.prisma.discordWebhook.create({
+      select: publicWebhook,
       data: {
         name: body.name,
-        webhookUrl: body.webhookUrl,
+        webhookUrl: sealCredential(discordWebhook(body.webhookUrl)),
         isActive: true,
       },
     });
@@ -45,16 +61,17 @@ export class AdminDiscordController {
   ) {
     const data: { name?: string; webhookUrl?: string; isActive?: boolean } = {};
     if (body.name !== undefined) data.name = body.name;
-    if (body.webhookUrl !== undefined) data.webhookUrl = body.webhookUrl;
+    if (body.webhookUrl) data.webhookUrl = sealCredential(discordWebhook(body.webhookUrl));
     if (body.isActive !== undefined) data.isActive = body.isActive;
 
-    return this.prisma.discordWebhook.update({ where: { id }, data });
+    return this.prisma.discordWebhook.update({ where: { id }, data, select: publicWebhook });
   }
 
   @Delete('webhooks/:id')
   async deleteWebhook(@Param('id') id: string) {
     return this.prisma.discordWebhook.delete({
       where: { id },
+      select: { id: true },
     });
   }
 
@@ -73,8 +90,9 @@ export class AdminDiscordController {
       timestamp: new Date().toISOString(),
     };
 
-    const response = await fetch(webhook.webhookUrl, {
+    const response = await fetch(discordWebhook(readCredential(webhook.webhookUrl)), {
       method: 'POST',
+      redirect: 'error',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ embeds: [testEmbed] }),
     });

@@ -55,8 +55,8 @@ export default function CategoriasAdminPage() {
     const fetchData = async () => {
         try {
             const [resCats, resJuegos] = await Promise.all([
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/categorias`, { cache: 'no-cache' }),
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos`)
+                fetch(`/api/categorias`, { cache: 'no-cache' }),
+                fetch(`/api/juegos`)
             ]);
             setCategorias(await resCats.json());
             setJuegos(await resJuegos.json());
@@ -74,8 +74,8 @@ export default function CategoriasAdminPage() {
     const handleSave = async (data: any) => {
         try {
             const url = editingCategoria
-                ? `${process.env.NEXT_PUBLIC_API_URL}/categorias/${editingCategoria.id}`
-                : `${process.env.NEXT_PUBLIC_API_URL}/categorias`;
+                ? `/api/categorias/${editingCategoria.id}`
+                : `/api/categorias`;
 
             const method = editingCategoria ? 'PATCH' : 'POST';
 
@@ -83,7 +83,6 @@ export default function CategoriasAdminPage() {
                 method,
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
                 },
                 body: JSON.stringify(data),
             });
@@ -121,9 +120,8 @@ export default function CategoriasAdminPage() {
 
         if (result.isConfirmed) {
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/categorias/${id}`, {
+                const response = await fetch(`/api/categorias/${id}`, {
                     method: 'DELETE',
-                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
                 });
                 if (!response.ok) throw new Error('No se pudo guardar el cambio');
                 fetchData();
@@ -136,9 +134,9 @@ export default function CategoriasAdminPage() {
 
     const toggleStatus = async (id: string, currentStatus: boolean) => {
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/categorias/${id}`, {
+            const response = await fetch(`/api/categorias/${id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ activa: !currentStatus }),
             });
             if (!response.ok) throw new Error('No se pudo guardar el cambio');

@@ -8,11 +8,22 @@ import {
   Param,
   HttpException,
   HttpStatus,
+  UseGuards,
 } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
+import { JwtAuthGuard } from '../../../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../../../auth/guards/roles.guard';
+import { Roles } from '../../../auth/guards/roles.decorator';
+import { sealCredential } from '../services/social-credentials';
+
+const publicAccount = { id: true, name: true, isActive: true, createdAt: true } as const;
+const facebookAccount = { ...publicAccount, pageId: true } as const;
+const instagramAccount = { ...publicAccount, igAccountId: true } as const;
 import { MetaService } from '../services/meta.service';
 
 @Controller('admin/social/meta')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN')
 export class AdminMetaController {
   constructor(
     private prisma: PrismaService,
@@ -22,13 +33,10 @@ export class AdminMetaController {
   // Facebook Pages
   @Get('facebook/accounts')
   async getFacebookAccounts() {
-    try {
-      return await this.prisma.facebookAccount.findMany({
-        orderBy: { createdAt: 'desc' },
-      });
-    } catch (error) {
-      return [];
-    }
+    return this.prisma.facebookAccount.findMany({
+      select: facebookAccount,
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
   @Post('facebook/accounts')
@@ -38,15 +46,16 @@ export class AdminMetaController {
       if (id) {
         return await this.prisma.facebookAccount.update({
           where: { id },
-          data: { name, pageId, pageAccessToken },
+          data: { name, pageId, pageAccessToken: pageAccessToken ? sealCredential(pageAccessToken) : undefined },
+          select: facebookAccount,
         });
       }
       return await this.prisma.facebookAccount.create({
-        data: { name, pageId, pageAccessToken },
+        data: { name, pageId, pageAccessToken: sealCredential(pageAccessToken) },
+        select: facebookAccount,
       });
     } catch (error: any) {
-      console.error('Error saving Facebook account:', error);
-      return { success: false, message: error.message };
+      throw new HttpException('No se pudo guardar la cuenta de Facebook', HttpStatus.BAD_REQUEST);
     }
   }
 
@@ -58,12 +67,13 @@ export class AdminMetaController {
     return this.prisma.facebookAccount.update({
       where: { id },
       data: { isActive: body.isActive },
+      select: facebookAccount,
     });
   }
 
   @Delete('facebook/accounts/:id')
   async deleteFacebookAccount(@Param('id') id: string) {
-    return this.prisma.facebookAccount.delete({ where: { id } });
+    return this.prisma.facebookAccount.delete({ where: { id }, select: { id: true } });
   }
 
   @Post('facebook/:id/test')
@@ -82,13 +92,10 @@ export class AdminMetaController {
   // Instagram Accounts
   @Get('instagram/accounts')
   async getInstagramAccounts() {
-    try {
-      return await this.prisma.instagramAccount.findMany({
-        orderBy: { createdAt: 'desc' },
-      });
-    } catch (error) {
-      return [];
-    }
+    return this.prisma.instagramAccount.findMany({
+      select: instagramAccount,
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
   @Post('instagram/accounts')
@@ -96,11 +103,11 @@ export class AdminMetaController {
     try {
       const { name, igAccountId, pageAccessToken } = body;
       return await this.prisma.instagramAccount.create({
-        data: { name, igAccountId, pageAccessToken },
+        data: { name, igAccountId, pageAccessToken: sealCredential(pageAccessToken) },
+        select: instagramAccount,
       });
     } catch (error: any) {
-      console.error('Error creating Instagram account:', error);
-      return { success: false, message: error.message };
+      throw new HttpException('No se pudo guardar la cuenta de Instagram', HttpStatus.BAD_REQUEST);
     }
   }
 
@@ -112,12 +119,13 @@ export class AdminMetaController {
     return this.prisma.instagramAccount.update({
       where: { id },
       data: { isActive: body.isActive },
+      select: instagramAccount,
     });
   }
 
   @Delete('instagram/accounts/:id')
   async deleteInstagramAccount(@Param('id') id: string) {
-    return this.prisma.instagramAccount.delete({ where: { id } });
+    return this.prisma.instagramAccount.delete({ where: { id }, select: { id: true } });
   }
 
   @Post('instagram/:id/test')

@@ -16,13 +16,13 @@ if (ffmpegStatic) {
 @Injectable()
 export class YoutubeService {
   private readonly logger = new Logger(YoutubeService.name);
-  private oauth2Client: any;
+  constructor(private prisma: PrismaService) {}
 
-  constructor(private prisma: PrismaService) {
+  private createOAuthClient() {
     const redirectUri =
       process.env.YOUTUBE_REDIRECT_URI ||
       `${process.env.FRONTEND_URL || 'https://ajdrew.site'}/api/admin/social/youtube/callback`;
-    this.oauth2Client = new google.auth.OAuth2(
+    return new google.auth.OAuth2(
       process.env.YOUTUBE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID,
       process.env.YOUTUBE_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET,
       redirectUri,
@@ -68,7 +68,7 @@ export class YoutubeService {
     const fullDescription = `${description}\n\n🔗 Ver más en: ${linkUrl}\n\n#AJDREW #Gaming`;
 
     const accounts = await this.prisma.youtubeAccount.findMany({
-      where: { isActive: true },
+      where: { isActive: true, needsReconnect: false },
     });
 
     if (accounts.length === 0) return;
@@ -187,33 +187,31 @@ export class YoutubeService {
     round: number,
   ) {
     try {
-      this.oauth2Client.setCredentials({
-        access_token: account.accessToken,
-        refresh_token: account.refreshToken,
+      const client = this.createOAuthClient();
+      client.setCredentials({
+        access_token: readCredential(account.accessToken),
+        refresh_token: readCredential(account.refreshToken),
+        expiry_date: account.expiryDate ? Number(account.expiryDate) : undefined,
       });
 
       // Refrescar token automáticamente si es necesario
-      try {
-        const expiry = account.expiryDate ? Number(account.expiryDate) : 0;
-        if (!expiry || Date.now() >= expiry - 60000) {
-          const { credentials } = await this.oauth2Client.refreshAccessToken();
-          this.oauth2Client.setCredentials(credentials);
+      const expiry = account.expiryDate ? Number(account.expiryDate) : 0;
+      if (!expiry || Date.now() >= expiry - 60000) {
+        const { credentials } = await client.refreshAccessToken();
 
-          await this.prisma.youtubeAccount.update({
-            where: { id: account.id },
-            data: {
-              accessToken: credentials.access_token || account.accessToken,
-              expiryDate: credentials.expiry_date ? BigInt(credentials.expiry_date) : account.expiryDate,
-            },
-          });
-        }
-      } catch (refreshErr) {
-        this.logger.warn(`No se pudo refrescar el token de YouTube automáticamente: ${refreshErr.message}`);
+        await this.prisma.youtubeAccount.updateMany({
+          where: { id: account.id, refreshToken: account.refreshToken },
+          data: {
+            accessToken: credentials.access_token ? sealCredential(credentials.access_token) : undefined,
+            refreshToken: credentials.refresh_token ? sealCredential(credentials.refresh_token) : undefined,
+            expiryDate: credentials.expiry_date ? BigInt(credentials.expiry_date) : account.expiryDate,
+          },
+        });
       }
 
       const youtube = google.youtube({
         version: 'v3',
-        auth: this.oauth2Client,
+        auth: client,
       });
 
       const response = await youtube.videos.insert({
@@ -260,6 +258,12 @@ export class YoutubeService {
       }
       return null;
     } catch (error: any) {
+      if (error.response?.data?.error === 'invalid_grant') {
+        await this.prisma.youtubeAccount.updateMany({
+          where: { id: account.id, refreshToken: account.refreshToken },
+          data: { needsReconnect: true },
+        });
+      }
       this.logger.error(
         `YouTube upload failed for ${account.name}: ${error.message}`,
       );
@@ -279,8 +283,9 @@ export class YoutubeService {
     }
   }
 
-  async getAuthUrl() {
-    return this.oauth2Client.generateAuthUrl({
+  async getAuthUrl(state: string) {
+    return this.createOAuthClient().generateAuthUrl({
+      state,
       access_type: 'offline',
       prompt: 'consent',
       scope: [
@@ -291,26 +296,42 @@ export class YoutubeService {
   }
 
   async handleCallback(code: string) {
-    const { tokens } = await this.oauth2Client.getToken(code);
-    this.oauth2Client.setCredentials(tokens);
+    const client = this.createOAuthClient();
+    const { tokens } = await client.getToken(code);
+    client.setCredentials(tokens);
 
-    const youtube = google.youtube({ version: 'v3', auth: this.oauth2Client });
+    const youtube = google.youtube({ version: 'v3', auth: client });
     const channelRes = await youtube.channels.list({
       part: ['snippet'],
       mine: true,
     });
 
     const channel = channelRes.data.items?.[0];
-    if (!channel) throw new Error('Channel not found');
+    const channelId = channel?.id;
+    if (!channelId || !tokens.access_token) throw new Error('YouTube no devolvió un canal autorizado');
+    const accessToken = sealCredential(tokens.access_token);
 
-    return this.prisma.youtubeAccount.create({
-      data: {
+    return this.prisma.$transaction(async (database) => {
+      await database.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${'youtube:' + channelId}))`;
+      const existing = await database.youtubeAccount.findFirst({
+        where: { channelId },
+        orderBy: [{ isActive: 'desc' }, { createdAt: 'asc' }],
+      });
+      const refreshToken = tokens.refresh_token ? sealCredential(tokens.refresh_token) : existing?.refreshToken;
+      if (!refreshToken || (!tokens.refresh_token && existing?.needsReconnect)) {
+        throw new Error('YouTube no entregó un permiso de acceso renovable');
+      }
+      const data = {
         name: channel.snippet?.title || 'Mi Canal de YouTube',
-        channelId: channel.id!,
-        accessToken: tokens.access_token!,
-        refreshToken: tokens.refresh_token!,
+        channelId,
+        accessToken,
+        refreshToken,
+        needsReconnect: false,
         expiryDate: tokens.expiry_date ? BigInt(tokens.expiry_date) : null,
-      },
+      };
+      return existing
+        ? database.youtubeAccount.update({ where: { id: existing.id }, data })
+        : database.youtubeAccount.create({ data });
     });
   }
 
@@ -344,3 +365,4 @@ export class YoutubeService {
     }
   }
 }
+import { readCredential, sealCredential } from './social-credentials';

@@ -1,0 +1,1 @@
+ALTER TABLE "YoutubeAccount" ADD COLUMN IF NOT EXISTS "needsReconnect" BOOLEAN NOT NULL DEFAULT false;

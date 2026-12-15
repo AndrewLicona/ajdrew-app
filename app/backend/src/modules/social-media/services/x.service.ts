@@ -113,10 +113,10 @@ export class XService {
   ) {
     try {
       const client = new TwitterApi({
-        appKey: account.apiKey,
-        appSecret: account.apiSecret,
-        accessToken: account.accessToken,
-        accessSecret: account.accessSecret,
+        appKey: readCredential(account.apiKey),
+        appSecret: readCredential(account.apiSecret),
+        accessToken: readCredential(account.accessToken),
+        accessSecret: readCredential(account.accessSecret),
       });
 
       // 1. Upload media
@@ -347,10 +347,10 @@ export class XService {
   ) {
     try {
       const client = new TwitterApi({
-        appKey: account.apiKey,
-        appSecret: account.apiSecret,
-        accessToken: account.accessToken,
-        accessSecret: account.accessSecret,
+        appKey: readCredential(account.apiKey),
+        appSecret: readCredential(account.apiSecret),
+        accessToken: readCredential(account.accessToken),
+        accessSecret: readCredential(account.accessSecret),
       });
 
       const tweet = await client.v2.tweet({ text });
@@ -395,10 +395,10 @@ export class XService {
     if (!account) throw new Error('Account not found');
 
     const client = new TwitterApi({
-      appKey: account.apiKey,
-      appSecret: account.apiSecret,
-      accessToken: account.accessToken,
-      accessSecret: account.accessSecret,
+      appKey: readCredential(account.apiKey),
+      appSecret: readCredential(account.apiSecret),
+      accessToken: readCredential(account.accessToken),
+      accessSecret: readCredential(account.accessSecret),
     });
 
     const tweet = await client.v2.tweet(
@@ -443,3 +443,4 @@ export class XService {
     };
   }
 }
+import { readCredential } from './social-credentials';

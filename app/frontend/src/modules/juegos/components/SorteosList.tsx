@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Gift, Zap, CheckCircle2, Calendar, Youtube, Star, Trophy } from 'lucide-react';
 import { Sorteo } from '../types/juego';
@@ -14,13 +14,7 @@ interface SorteosListProps {
 
 export const SorteosList: React.FC<SorteosListProps> = ({ sorteos, limit, isSection, isAllTab }) => {
     const [participatingIds, setParticipatingIds] = useState<string[]>([]);
-    const [user, setUser] = useState<any>(null);
     const [selectedSorteo, setSelectedSorteo] = useState<Sorteo | null>(null);
-
-    useEffect(() => {
-        const userData = localStorage.getItem('user');
-        if (userData) setUser(JSON.parse(userData));
-    }, []);
 
     const handleParticipar = async (sorteo: Sorteo) => {
         // Abre modal de participación directamente (soporta usuarios anónimos)

@@ -52,8 +52,8 @@ export default function SorteoPublicPage() {
     const fetchData = async () => {
         try {
             const [resSorteo, resParticipantes] = await Promise.all([
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/sorteos/${id}`, { credentials: 'include' }),
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/sorteos/${id}/participantes`, { credentials: 'include' })
+                fetch(`/api/sorteos/${id}`, { credentials: 'include' }),
+                fetch(`/api/sorteos/${id}/participantes`, { credentials: 'include' })
             ]);
             if (!resSorteo.ok) throw new Error('Sorteo no encontrado');
             setSorteo(await resSorteo.json());
@@ -258,9 +258,8 @@ export default function SorteoPublicPage() {
                                 participantNames={participantNames}
                                 onComplete={async (winners) => {
                                     try {
-                                        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/sorteos/${sorteo.id}/elegir-ganadores`, {
+                                        const response = await fetch(`/api/sorteos/${sorteo.id}/elegir-ganadores`, {
                                             method: 'POST',
-                                            headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
                                         });
                                         if (response.ok) {
                                             Swal.fire('¡Éxito!', 'Los ganadores han sido seleccionados.', 'success');

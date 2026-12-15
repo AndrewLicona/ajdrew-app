@@ -1,5 +1,7 @@
 'use client';
 
+import { SocialOAuthConnect } from '@/shared/components/molecules/SocialOAuthConnect';
+
 import React, { useState, useEffect } from 'react';
 import {
     Webhook,
@@ -19,7 +21,6 @@ import Swal from 'sweetalert2';
 interface DiscordWebhook {
     id: string;
     name: string;
-    webhookUrl: string;
     channelId?: string;
     isActive: boolean;
     lastPublishedAt?: string;
@@ -38,7 +39,7 @@ export default function DiscordAdminPage() {
 
     const fetchWebhooks = async () => {
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/discord/webhooks`);
+            const res = await fetch(`/api/admin/discord/webhooks`);
             if (res.ok) {
                 const data = await res.json();
                 setWebhooks(data);
@@ -59,7 +60,7 @@ export default function DiscordAdminPage() {
         setFormLoading(true);
 
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/discord/webhooks`, {
+            const res = await fetch(`/api/admin/discord/webhooks`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: newName, webhookUrl: newUrl }),
@@ -99,11 +100,10 @@ export default function DiscordAdminPage() {
     const handleEdit = async (webhook: DiscordWebhook) => {
         const { value, isConfirmed } = await Swal.fire({
             title: 'Editar conexión Discord',
-            html: '<input id="edit-name" class="swal2-input" placeholder="Nombre"><input id="edit-url" class="swal2-input" placeholder="Webhook URL">',
+            html: '<input id="edit-name" class="swal2-input" placeholder="Nombre"><input id="edit-url" class="swal2-input" type="password" placeholder="Nuevo webhook (opcional)">',
             background: '#1a1a1a', color: '#fff', showCancelButton: true,
             didOpen: () => {
                 (document.getElementById('edit-name') as HTMLInputElement).value = webhook.name;
-                (document.getElementById('edit-url') as HTMLInputElement).value = webhook.webhookUrl;
             },
             preConfirm: () => ({
                 name: (document.getElementById('edit-name') as HTMLInputElement).value,
@@ -111,7 +111,7 @@ export default function DiscordAdminPage() {
             }),
         });
         if (!isConfirmed || !value) return;
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/discord/webhooks/${webhook.id}`, {
+        const res = await fetch(`/api/admin/discord/webhooks/${webhook.id}`, {
             method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value),
         });
         if (res.ok) fetchWebhooks();
@@ -119,7 +119,7 @@ export default function DiscordAdminPage() {
     };
 
     const handleToggle = async (webhook: DiscordWebhook) => {
-        await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/discord/webhooks/${webhook.id}`, {
+        await fetch(`/api/admin/discord/webhooks/${webhook.id}`, {
             method: 'PATCH', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ isActive: !webhook.isActive }),
         });
@@ -142,7 +142,7 @@ export default function DiscordAdminPage() {
 
         if (result.isConfirmed) {
             try {
-                await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/discord/webhooks/${id}`, {
+                await fetch(`/api/admin/discord/webhooks/${id}`, {
                     method: 'DELETE'
                 });
                 fetchWebhooks();
@@ -164,7 +164,7 @@ export default function DiscordAdminPage() {
 
     const handleTest = async (id: string) => {
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/discord/webhooks/${id}/test`, {
+            const res = await fetch(`/api/admin/discord/webhooks/${id}/test`, {
                 method: 'POST'
             });
 
@@ -212,13 +212,12 @@ export default function DiscordAdminPage() {
                         Gestiona los canales donde se publicarán automáticamente las fases de torneos.
                     </p>
                 </div>
-                <button
-                    onClick={() => setShowForm(!showForm)}
-                    className="flex items-center gap-2 bg-[#5865F2] hover:bg-[#4752C4] text-white px-5 py-2.5 rounded-xl font-bold transition-all shadow-lg shadow-[#5865F2]/20"
-                >
-                    {showForm ? <X size={18} /> : <Plus size={18} />}
-                    {showForm ? 'Cancelar' : 'Conectar Canal'}
-                </button>
+                <div className="space-y-3">
+                    <SocialOAuthConnect provider="discord" />
+                    <button type="button" onClick={() => setShowForm(!showForm)} className="text-sm text-zinc-300 underline-offset-4 hover:underline">
+                        {showForm ? 'Cerrar configuración manual' : 'Configurar manualmente'}
+                    </button>
+                </div>
             </div>
 
             {/* Config Form */}

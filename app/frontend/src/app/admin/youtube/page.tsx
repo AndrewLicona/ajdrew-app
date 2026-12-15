@@ -27,7 +27,7 @@ function YoutubeAdmin() {
         if (success) {
             Swal.fire('¡Éxito!', 'Canal de YouTube conectado correctamente.', 'success');
         } else if (error) {
-            Swal.fire('Error', `No se pudo conectar: ${error}`, 'error');
+            Swal.fire('No se pudo conectar', 'Vuelve a autorizar el canal desde Integraciones.', 'error');
         }
     }, [searchParams]);
 
@@ -47,6 +47,7 @@ function YoutubeAdmin() {
     const handleConnect = async () => {
         try {
             const res = await fetch(`/api/admin/social/youtube/auth-url`);
+            if (!res.ok) throw new Error('No se pudo iniciar la autorización');
             const data = await res.json();
             if (data.url) {
                 window.location.href = data.url;
@@ -159,6 +160,11 @@ function YoutubeAdmin() {
                                         <div>
                                             <h3 className="font-bold text-white uppercase tracking-tight">{account.name}</h3>
                                             <p className="text-xs text-[var(--color-text-secondary)] font-mono opacity-50">Canal: {account.channelId}</p>
+                                            {account.needsReconnect && (
+                                                <button type="button" onClick={handleConnect} className="mt-2 text-sm font-semibold text-amber-300 underline">
+                                                    Volver a conectar este canal
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2">

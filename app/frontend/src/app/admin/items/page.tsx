@@ -70,7 +70,7 @@ export default function ItemsAdminPage() {
 
     const fetchGames = async () => {
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos`);
+            const res = await fetch(`/api/juegos`);
             setJuegos(await res.json());
         } catch (e) { console.error(e); }
     };
@@ -86,7 +86,7 @@ export default function ItemsAdminPage() {
                 ...(debouncedSearch && { search: debouncedSearch })
             });
 
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/items-calificables?${query}`);
+            const res = await fetch(`/api/items-calificables?${query}`);
             const data = await res.json();
 
             if (!res.ok) throw new Error(data.message || 'API Error');
@@ -125,8 +125,8 @@ export default function ItemsAdminPage() {
             if (!payload.juegoId) delete payload.juegoId;
 
             const url = editingItem
-                ? `${process.env.NEXT_PUBLIC_API_URL}/items-calificables/${editingItem.id}`
-                : `${process.env.NEXT_PUBLIC_API_URL}/items-calificables`;
+                ? `/api/items-calificables/${editingItem.id}`
+                : `/api/items-calificables`;
 
             const method = editingItem ? 'PATCH' : 'POST';
 
@@ -134,7 +134,6 @@ export default function ItemsAdminPage() {
                 method,
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
                 },
                 body: JSON.stringify(payload),
             });
@@ -159,11 +158,10 @@ export default function ItemsAdminPage() {
                 return cleaned;
             });
 
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/items-calificables/bulk`, {
+            const response = await fetch(`/api/items-calificables/bulk`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
                 },
                 body: JSON.stringify(payload),
             });
@@ -196,9 +194,8 @@ export default function ItemsAdminPage() {
 
         if (result.isConfirmed) {
             try {
-                await fetch(`${process.env.NEXT_PUBLIC_API_URL}/items-calificables/${id}`, {
+                await fetch(`/api/items-calificables/${id}`, {
                     method: 'DELETE',
-                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
                 });
                 fetchItems();
                 Swal.fire('Eliminado', '', 'success');
@@ -223,9 +220,8 @@ export default function ItemsAdminPage() {
         if (result.isConfirmed) {
             try {
                 await Promise.all(selectedItems.map(id =>
-                    fetch(`${process.env.NEXT_PUBLIC_API_URL}/items-calificables/${id}`, {
+                    fetch(`/api/items-calificables/${id}`, {
                         method: 'DELETE',
-                        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
                     })
                 ));
                 setSelectedItems([]);

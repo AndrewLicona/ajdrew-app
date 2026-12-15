@@ -179,19 +179,9 @@ curl http://localhost/
 
 ---
 
-## Paso 6: Ejecutar Migraciones de Base de Datos
+## Paso 6: Verificar el esquema de base de datos
 
-```bash
-# Entrar al contenedor del backend
-docker compose exec backend sh
-
-# Ejecutar migraciones de Prisma
-cd /app/app/backend
-npx prisma migrate deploy
-
-# Salir del contenedor
-exit
-```
+El backend en Docker sincroniza el esquema y carga el catálogo antes de responder al health check. Revisa los logs del backend después de actualizar. Si una instalación ya usa migraciones versionadas, verifica primero su historial y aplica la migración correspondiente desde ese flujo.
 
 ---
 
@@ -399,3 +389,66 @@ docker compose restart nginx
 - [ ] Logs siendo monitoreados
 
 🎉 **¡Deployment Exitoso!**
+
+## Conservar las integraciones al actualizar
+
+Ejecuta el despliegue desde la instalación existente, con el mismo proyecto de Compose,
+el mismo volumen de PostgreSQL y la misma base de datos. Si la instalación ya tiene
+un nombre explícito de proyecto, conserva su `COMPOSE_PROJECT_NAME`.
+
+```bash
+APP_ENV_FILE=.env.production ./deploy.sh
+```
+
+Usa el archivo de entorno que ya utiliza el servidor. Si usa `.env`, ejecuta
+`./deploy.sh` directamente. Conserva ese archivo fuera del control de versiones.
+Nunca elimines el volumen al actualizar. Antes del primer despliegue, guarda una
+copia de PostgreSQL y verifica por ID y por número de cuentas que las mismas
+integraciones siguen disponibles después de la actualización.
+
+Guarda una clave `SOCIAL_CREDENTIALS_KEY` de 64 caracteres hexadecimales en el
+entorno del backend. Puedes generarla con `openssl rand -hex 32`. Conserva la
+misma clave junto a los respaldos y los secretos de OAuth. Los nuevos valores y las
+credenciales que se vuelvan a guardar se cifran con esa clave. Los registros
+anteriores conservan su formato hasta reemplazar la credencial o renovarla.
+Activa la clave antes de rotar las credenciales existentes.
+
+El acceso por Google requiere un correo verificado que ya exista como administrador
+o editor. Revisa los editores registrados con el flujo anterior antes de habilitar el
+panel para el equipo. El inicio de sesión en el navegador usa la API del mismo
+dominio, por lo que `FRONTEND_URL` debe coincidir con la URL pública.
+
+## Catálogo de fútbol
+
+El contenedor incorpora EA SPORTS FC Mobile y eFootball después de preparar las tablas.
+La carga usa códigos de juego estables y conserva las fichas existentes.
+Para aplicar solo la carga de catálogo en un entorno que ya tiene las tablas, ejecuta
+el siguiente comando desde `app/backend`
+
+```bash
+bunx prisma db execute --schema prisma/schema.prisma --file prisma/catalog-football.sql
+```
+
+- [Ícono oficial de EA SPORTS FC Mobile en Google Play](https://play.google.com/store/apps/details?id=com.ea.gp.fifamobile&hl=es_419)
+- [Ícono oficial de eFootball en Google Play](https://play.google.com/store/apps/details?id=jp.konami.pesam&hl=es_419)
+
+## Conectar Discord y Facebook desde el panel
+
+La conexión automática guarda las credenciales de publicación cifradas. Configura
+una sola vez `SOCIAL_CREDENTIALS_KEY` y los valores del proveedor en el entorno del
+backend. Usa la misma clave y las mismas aplicaciones al actualizar. Reinicia el
+backend después de editar el entorno.
+
+**Discord**
+
+- Crea o usa la aplicación de AJDREW en el [Discord Developer Portal](https://discord.com/developers/applications).
+- En OAuth2 agrega `https://tu-dominio/api/admin/social/connect/discord/callback` a los redirects. Usa el mismo origen que `FRONTEND_URL`.
+- Guarda su Client ID y Client Secret como `DISCORD_CLIENT_ID` y `DISCORD_CLIENT_SECRET`. AJDREW solicita `webhook.incoming`. Durante la autorización el administrador elige un canal donde pueda gestionar webhooks.
+
+**Facebook**
+
+- Habilita Facebook Login en la aplicación de Meta y agrega `https://tu-dominio/api/admin/social/connect/facebook/callback` como URL de redirección válida.
+- Guarda App ID y App Secret como `META_CLIENT_ID` y `META_CLIENT_SECRET`. Habilita `pages_show_list`, `pages_read_engagement` y `pages_manage_posts`. Meta puede exigir acceso avanzado y revisión para cuentas sin un rol en la app.
+- Si usas Facebook Login for Business, establece `META_LOGIN_CONFIG_ID` con una configuración de token de usuario que incluya esos permisos. Por defecto se usa la Graph API v27.0 y se puede fijar la versión con `META_GRAPH_VERSION`.
+
+Después de la puesta a punto, abre **Admin → Integraciones** y usa **Conectar con Discord** o **Conectar con Facebook**. En Facebook, la opción enlaza una página con permiso para publicar. Conserva los secretos dentro del entorno del servidor.

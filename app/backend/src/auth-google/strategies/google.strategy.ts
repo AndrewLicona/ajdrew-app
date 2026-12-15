@@ -7,8 +7,6 @@ import { Strategy, VerifyCallback } from 'passport-google-oauth20';
  *
  * Scopes solicitados:
  *  - email + profile: para identificar al usuario
- *  - youtube.readonly: para leer datos del canal de YT del usuario
- *  - youtube.force-ssl: para subir Shorts a su canal (opcional, depende de scopes aprobados)
  *
  * Para configurar:
  *  1. Crear proyecto en Google Cloud Console: https://console.cloud.google.com
@@ -42,7 +40,6 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
       scope: [
         'email',
         'profile',
-        'https://www.googleapis.com/auth/youtube.readonly',
       ],
       passReqToCallback: false,
     });

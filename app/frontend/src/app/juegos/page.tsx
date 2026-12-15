@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { catalogImage } from '@/shared/utils/catalogImage';
 import Link from 'next/link';
 import { Zap } from 'lucide-react';
+import { isFootballGame } from '@/modules/juegos/football-games';
 
 interface Juego {
     id: string;
@@ -67,7 +68,14 @@ export default function JuegosPage() {
                 </div>
             ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8 w-full max-w-7xl mx-auto">
-                    {filteredJuegos.map((juego) => (
+                    {filteredJuegos.map((juego) => isFootballGame(juego.slug) ? (
+                        <Link key={juego.id} href={`/juegos/${juego.slug}`} data-testid={`game-card-${juego.slug}`}
+                            className="group self-start overflow-hidden rounded-2xl border border-white/15 bg-[var(--color-card)] hover:border-emerald-300/55">
+                            <Image src={juego.image ? catalogImage(juego.image, 512) : '/LOGO-AJDREW.png'} alt="" width={512} height={512}
+                                className="aspect-square w-full object-contain" />
+                            <h2 className="p-3 text-base font-black italic text-white md:p-4 md:text-xl">{juego.nombre}</h2>
+                        </Link>
+                    ) : (
                         <Link
                             key={juego.id}
                             href={`/juegos/${juego.slug}`}
@@ -78,7 +86,7 @@ export default function JuegosPage() {
                             <div className="absolute inset-0 bg-[#0a0a0a] transition-all duration-500">
                                 <Image
                                     src={juego.image ? catalogImage(juego.image, 640) : '/LOGO-AJDREW.png'}
-                                    alt={juego.nombre}
+                                    alt=""
                                     fill
                                     className="object-cover opacity-80 group-hover:opacity-100 scale-100 group-hover:scale-110 transition-all duration-1000"
                                 />
@@ -86,7 +94,7 @@ export default function JuegosPage() {
                             </div>
 
                             {/* Content */}
-                            <div className="absolute inset-0 p-6 flex flex-col justify-end">
+                            <div className="absolute inset-0 flex flex-col items-start justify-end gap-2 p-3 sm:p-5">
                                 <h2 className="text-base md:text-xl font-black text-white uppercase italic tracking-tighter leading-none">
                                     {juego.nombre}
                                 </h2>

@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import Header from "@/shared/components/organisms/Header";
 import Footer from "@/shared/components/organisms/Footer";
 import { ThemeSelector } from "@/shared/components/molecules/ThemeSelector";
+import { CookieBanner } from '@/shared/components/organisms/CookieBanner';
 
 export function PublicLayoutWrapper({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
@@ -13,14 +14,11 @@ export function PublicLayoutWrapper({ children }: { children: React.ReactNode })
         setMounted(true);
     }, []);
 
-    const isAdmin = pathname?.includes('/admin');
+    const isPrivateLayout = pathname === '/login' || pathname === '/auth/callback' || pathname === '/admin' || pathname?.startsWith('/admin/');
+    if (isPrivateLayout) return <>{children}</>;
 
     // Evitar parpadeo (flicker) durante la hidratación inicial
     if (!mounted) return <div className="min-h-screen bg-[var(--color-background)]" />;
-
-    if (isAdmin) {
-        return <>{children}</>;
-    }
 
     return (
         <div className="flex flex-col min-h-screen pb-20 md:pb-0">
@@ -32,6 +30,7 @@ export function PublicLayoutWrapper({ children }: { children: React.ReactNode })
             </main>
             <Footer />
             <ThemeSelector />
+            <CookieBanner />
         </div>
     );
 }

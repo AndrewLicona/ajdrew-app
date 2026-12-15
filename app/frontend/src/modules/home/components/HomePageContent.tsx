@@ -2,6 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
+import { isFootballGame } from '@/modules/juegos/football-games';
+import { catalogImage } from '@/shared/utils/catalogImage';
 import { Gamepad2, Trophy, Gift, Youtube, Star, ChevronRight, Zap, Newspaper, Sparkles, Target, Clock } from 'lucide-react';
 
 interface Publicacion {
@@ -25,7 +28,15 @@ interface FeaturedItem {
     badge?: string;
 }
 
+interface CatalogGame {
+    slug: string;
+    nombre: string;
+    image?: string;
+    activo: boolean;
+}
+
 export const HomePageContent = () => {
+    const [footballGames, setFootballGames] = useState<CatalogGame[]>([]);
     const [publicaciones, setPublicaciones] = useState<Publicacion[]>([]);
     const [loadingNews, setLoadingNews] = useState(true);
     const [featuredContent, setFeaturedContent] = useState<FeaturedItem[]>([]);
@@ -34,7 +45,7 @@ export const HomePageContent = () => {
     useEffect(() => {
         const fetchNews = async () => {
             try {
-                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/publicaciones`);
+                const res = await fetch('/api/publicaciones');
                 if (res.ok) {
                     const data = await res.json();
                     setPublicaciones(data.slice(0, 3)); // Show latest 3
@@ -48,28 +59,29 @@ export const HomePageContent = () => {
 
         const fetchFeatured = async () => {
             try {
-                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos`);
+                const res = await fetch('/api/juegos');
                 if (res.ok) {
-                    const juegos = await res.json();
+                    const juegos: CatalogGame[] = (await res.json()).filter((game: CatalogGame) => game.activo);
+                    setFootballGames(juegos.filter(game => isFootballGame(game.slug)));
                     const items: FeaturedItem[] = [];
 
-                    // Iterate over each game to get full data
-                    for (const juego of juegos.slice(0, 5)) {
+                    await Promise.all(juegos.slice(0, 5).map(async juego => {
                         try {
-                            const juegoRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/juegos/${juego.slug}`);
+                            const juegoRes = await fetch(`/api/juegos/${encodeURIComponent(juego.slug)}`);
                             if (juegoRes.ok) {
                                 const juegoData = await juegoRes.json();
 
                                 // Add sorteos
                                 (juegoData.sorteos || [])
-                                    .filter((s: any) => s.estado === 'ACTIVA' || s.estado === 'ACTIVO')
+                                    .filter((s: any) => ['ACTIVA', 'ACTIVO'].includes(s.estado)
+                                        && (!s.fechaFin || new Date(s.fechaFin).getTime() > Date.now()))
                                     .forEach((s: any) => {
                                         items.push({
                                             id: s.id,
                                             type: 'sorteo',
                                             title: s.titulo,
-                                            image: s.image,
-                                            link: `/juegos/${juegoData.slug}?tab=sorteo`,
+                                            image: s.image || juego.image,
+                                            link: `/sorteos/${s.id}`,
                                             juegoNombre: juegoData.nombre,
                                             juegoSlug: juegoData.slug,
                                             createdAt: s.createdAt || s.fechaFin,
@@ -78,12 +90,12 @@ export const HomePageContent = () => {
                                     });
 
                                 // Add tutorials
-                                (juegoData.tutoriales || []).forEach((t: any) => {
+                                (juegoData.tutoriales || []).filter((t: any) => t.activo).forEach((t: any) => {
                                     items.push({
                                         id: t.id,
                                         type: 'tutorial',
                                         title: t.titulo,
-                                        image: t.image,
+                                        image: t.image || juego.image,
                                         link: `/tutoriales/${t.slug}`,
                                         juegoNombre: juegoData.nombre,
                                         juegoSlug: juegoData.slug,
@@ -96,13 +108,13 @@ export const HomePageContent = () => {
                                 (juegoData.categorias || []).forEach((cat: any) => {
                                     // Votaciones (Brackets)
                                     (cat.votaciones || [])
-                                        .filter((v: any) => v.activa !== false)
+                                        .filter((v: any) => v.activa && v.estado === 'ACTIVA')
                                         .forEach((v: any) => {
                                             items.push({
                                                 id: v.id,
                                                 type: 'votacion',
                                                 title: v.tematica,
-                                                image: v.image,
+                                                image: v.image || juego.image,
                                                 link: `/votaciones/${v.slug || v.id}`,
                                                 juegoNombre: juegoData.nombre,
                                                 juegoSlug: juegoData.slug,
@@ -132,7 +144,7 @@ export const HomePageContent = () => {
                         } catch (e) {
                             console.error(`Error fetching game ${juego.slug}:`, e);
                         }
-                    }
+                    }));
 
                     // Sort by most recent and take top 6
                     items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -149,6 +161,7 @@ export const HomePageContent = () => {
         fetchFeatured();
     }, []);
 
+    const mainFeature = featuredContent[0];
     return (
         <div className="min-h-screen bg-[var(--color-bg)] flex flex-col pt-6 md:pt-10 pb-20 md:pb-40 relative overflow-hidden">
             {/* Background Accents */}
@@ -156,28 +169,51 @@ export const HomePageContent = () => {
 
             <div className="max-w-6xl mx-auto px-6 relative z-10 w-full">
                 {/* --- HERO SECTION --- */}
-                <section className="py-12 md:py-16 flex flex-col items-center text-center space-y-6 md:space-y-8 animate-in fade-in slide-in-from-top-10 duration-1000">
-                    <div className="inline-flex items-center gap-2 bg-[var(--color-primary)]/10 px-4 py-2 rounded-full border border-[var(--color-primary)]/20 shadow-lg shadow-[var(--color-primary)]/5 scale-90 md:scale-95">
-                        <Zap size={14} className="text-[var(--color-primary)] animate-pulse" />
-                        <span className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-[var(--color-primary)]">Comunidad Gaming AJDREW</span>
+                <section className={`grid items-center gap-8 py-9 md:py-14 ${mainFeature ? 'md:grid-cols-2' : ''}`}>
+                    <div className={`space-y-5 ${mainFeature ? 'text-left' : 'mx-auto text-center'}`}>
+                        <h1 className="text-5xl font-black italic uppercase leading-[0.9] tracking-tighter text-white md:text-7xl">
+                            El siguiente <br /> <span className="text-emerald-300">nivel</span>
+                        </h1>
+                        <p className="max-w-lg text-base leading-relaxed text-zinc-300 md:text-lg">
+                            Vota por tus favoritos, aprende con la comunidad y descubre qué se está jugando en AJDREW.
+                        </p>
+                        <Link href="/juegos" data-testid="hero-explore-btn" className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-black hover:bg-emerald-100">
+                            Explorar juegos <ChevronRight size={16} />
+                        </Link>
                     </div>
+                    {mainFeature && (
+                        <Link href={mainFeature.link} className="group relative flex min-h-56 flex-col justify-end overflow-hidden rounded-3xl border border-white/15 bg-[#11231b] p-5 md:min-h-72 md:p-7">
+                            {mainFeature.image && <Image src={catalogImage(mainFeature.image, 900)} alt="" fill
+                                className="object-cover opacity-75 transition-opacity group-hover:opacity-100" />}
+                            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent" />
+                            <div className="relative space-y-1">
+                                <p className="text-sm font-semibold text-emerald-200">{mainFeature.juegoNombre}</p>
+                                <h2 className="text-2xl font-black text-white md:text-3xl">{mainFeature.title}</h2>
+                                <span className="inline-flex items-center gap-1 text-sm text-white">
+                                    {{ sorteo: 'Participar', tutorial: 'Ver guía', votacion: 'Ir a la votación', calificacion: 'Ver ranking' }[mainFeature.type]} <ChevronRight size={16} />
+                                </span>
+                            </div>
+                        </Link>
+                    )}
 
-                    <h1 className="text-[40px] md:text-7xl font-black text-white italic uppercase tracking-tighter leading-[0.9] drop-shadow-2xl px-2">
-                        EL SIGUIENTE <br /> <span className="text-[var(--color-primary)]">NIVEL</span>
-                    </h1>
-
-                    <p className="text-sm md:text-xl text-[var(--color-text-secondary)] font-semibold max-w-lg italic opacity-80 leading-relaxed px-4">
-                        Tutoriales Pro, Sorteos Épicos y Calificaciones Reales. <br className="hidden md:block" /> Únete a la comunidad de AJDREW.
-                    </p>
-
-                    <Link
-                        href="/juegos"
-                        data-testid="hero-explore-btn"
-                        className="group relative bg-white text-black px-10 md:px-12 py-4 md:py-5 rounded-xl font-black uppercase tracking-[0.2em] text-[10px] transition-all hover:scale-105 hover:bg-[var(--color-primary)] hover:text-white shadow-3xl shadow-white/5"
-                    >
-                        Explorar Juegos
-                    </Link>
                 </section>
+
+                {footballGames.length > 0 && (
+                    <section className="mb-10" aria-labelledby="football-heading">
+                        <h2 id="football-heading" className="mb-4 text-2xl font-black italic text-white sm:text-3xl">Fútbol en AJDREW</h2>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            {footballGames.map(game => (
+                                <Link key={game.slug} href={`/juegos/${game.slug}`} className="group flex items-center gap-4 rounded-2xl border border-white/15 bg-[#102018] p-3 hover:border-emerald-300/55 sm:gap-5 sm:p-4">
+                                    <Image src={game.image ? catalogImage(game.image, 384) : '/LOGO-AJDREW.png'} alt="" width={160} height={160}
+                                        className="aspect-square w-24 shrink-0 rounded-xl bg-black/30 object-contain sm:w-32" />
+                                    <h3 className="min-w-0 flex-1 font-black italic text-white sm:text-xl">{game.nombre}</h3>
+                                    <ChevronRight aria-hidden size={20} className="shrink-0 text-emerald-200" />
+                                </Link>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
 
                 {/* --- MAIN FEATURES GRID --- */}
                 <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mt-10 md:mt-16 animate-in fade-in slide-in-from-bottom-10 duration-1000 delay-300">

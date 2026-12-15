@@ -5,10 +5,12 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LayoutDashboard, Gamepad2, Layers, Package, Gift, LogOut, Menu, X, Vote, Sun, Moon, Twitter, MessageSquare, Facebook, Instagram, Youtube, Share2, Users, Star, ListOrdered } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { closeSession, readSession, type SessionUser } from '@/shared/services/session';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     const [isSidebarOpen, setSidebarOpen] = useState(false);
-    const [user, setUser] = useState<any>(null);
+    const [user, setUser] = useState<SessionUser | null>(null);
+    const [sessionError, setSessionError] = useState('');
     const [mounted, setMounted] = useState(false);
     const { theme, setTheme } = useTheme();
     const pathname = usePathname();
@@ -16,15 +18,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
     useEffect(() => {
         setMounted(true);
-        const token = localStorage.getItem('token');
-        const userData = localStorage.getItem('user');
-
-        if (!token || !userData) {
-            router.push('/login');
-            return;
-        }
-
-        setUser(JSON.parse(userData));
+        const controller = new AbortController();
+        void readSession(controller.signal).then(sessionUser => {
+            if (controller.signal.aborted) return;
+            if (!sessionUser) router.replace(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
+            else setUser(sessionUser);
+        }).catch(() => {
+            if (!controller.signal.aborted) setSessionError('No se pudo verificar la sesión. Recarga la página para volver a intentar.');
+        });
 
         const handleResize = () => {
             if (window.innerWidth >= 1024) {
@@ -36,13 +37,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         handleResize();
         window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
+        return () => {
+            controller.abort();
+            window.removeEventListener('resize', handleResize);
+        };
     }, [router]);
 
-    const handleLogout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        router.push('/login');
+    const handleLogout = async () => {
+        try {
+            await closeSession();
+            setUser(null);
+            router.replace('/login');
+        } catch {
+            setSessionError('No se pudo cerrar la sesión. Vuelve a intentar.');
+        }
     };
 
     const toggleTheme = () => {
@@ -70,7 +78,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { name: 'Integraciones', href: '/admin/integraciones', icon: Share2 },
     ];
 
-    if (!user || !mounted) return null;
+    if (!user || !mounted) {
+        return <main className="grid min-h-svh place-items-center p-6 text-center" role="status">{sessionError || 'Verificando acceso…'}</main>;
+    }
 
     return (
         <div className="flex flex-col h-screen bg-[var(--color-background)] text-[var(--color-text)] overflow-hidden transition-colors duration-300">
@@ -151,7 +161,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     </div>
 
                     <nav className="flex-1 py-6 px-3 space-y-2 overflow-y-auto scrollbar-hide">
-                        {navItems.map((item) => {
+                        {navItems.filter(item => user.rol === 'ADMIN' || !['Usuarios', 'Integraciones'].includes(item.name)).map((item) => {
                             const Icon = item.icon;
                             const isActive = pathname === item.href;
                             return (
@@ -180,6 +190,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 {/* MAIN CONTENT */}
                 <main className="flex-1 overflow-y-auto bg-[var(--color-background)] p-4 pt-6 md:p-8 md:pt-10 lg:p-12 scrollbar-hide relative z-[10]">
                     <div className="max-w-7xl mx-auto">
+                        {sessionError && <p role="alert" className="mb-4 text-red-400">{sessionError}</p>}
                         {children}
                     </div>
                 </main>

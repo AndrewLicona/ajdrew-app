@@ -1,5 +1,7 @@
 'use client';
 
+import { closeSession, readSession } from '@/shared/services/session';
+
 import React, { useState } from 'react';
 import { X, CheckSquare, Square } from 'lucide-react';
 import { Bt } from '@/shared/components/atoms/Button';
@@ -50,8 +52,9 @@ export const ParticipationModal: React.FC<ParticipationModalProps> = ({ sorteo, 
     const [loading, setLoading] = useState(false);
 
     React.useEffect(() => {
-        const userData = localStorage.getItem('user');
-        if (userData) setUser(JSON.parse(userData));
+        const controller = new AbortController();
+        void readSession(controller.signal).then(setUser).catch(() => {});
+        return () => controller.abort();
     }, []);
 
     const tareasObligatorias = sorteo.tareas?.filter(t => t.obligatorio) || [];
@@ -123,7 +126,7 @@ export const ParticipationModal: React.FC<ParticipationModalProps> = ({ sorteo, 
             }
 
             console.log('📦 Payload:', payload);
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+            const apiUrl = '/api';
             console.log('🔗 API URL:', apiUrl);
 
             const response = await fetch(`${apiUrl}/sorteos/${sorteo.id}/participar`, {
@@ -132,7 +135,6 @@ export const ParticipationModal: React.FC<ParticipationModalProps> = ({ sorteo, 
                 headers: {
                     'Content-Type': 'application/json',
                     'x-device-id': getOrCreateDeviceId(),
-                    ...(user && { 'Authorization': `Bearer ${localStorage.getItem('token')}` })
                 },
                 body: JSON.stringify(payload)
             });
@@ -171,10 +173,9 @@ export const ParticipationModal: React.FC<ParticipationModalProps> = ({ sorteo, 
                         title: 'Sesión expirada',
                         text: 'Tu sesión ya no es válida. Se cerrará automáticamente para que puedas reingresar.',
                         icon: 'warning'
-                    }).then(() => {
-                        localStorage.removeItem('user');
-                        localStorage.removeItem('token');
-                        window.location.reload();
+                    }).then(async () => {
+                        await closeSession().catch(() => {});
+                        onClose();
                     });
                 } else {
                     throw new Error(data.message || 'Error al participar');

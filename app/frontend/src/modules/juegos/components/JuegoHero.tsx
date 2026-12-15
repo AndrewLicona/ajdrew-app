@@ -2,31 +2,34 @@ import React from 'react';
 import Image from 'next/image';
 import { catalogImage } from '@/shared/utils/catalogImage';
 import { Juego } from '../types/juego';
+import { isFootballGame } from '../football-games';
 
 interface JuegoHeroProps {
     juego: Juego;
 }
 
 export const JuegoHero: React.FC<JuegoHeroProps> = ({ juego }) => {
+    const appIcon = isFootballGame(juego.slug);
     return (
-        <div className="relative h-[65vh] w-full overflow-hidden flex flex-col items-center justify-center">
+        <div className="relative flex min-h-[55svh] w-full flex-col items-center justify-end overflow-hidden px-4 pb-10 pt-20 sm:min-h-[62svh]">
             <Image
                 src={juego.image ? catalogImage(juego.image, 1280) : '/LOGO-AJDREW.png'}
                 alt=""
                 fill
-                className="object-cover opacity-10 blur-[8px]"
+                className="object-cover opacity-10 blur-md"
                 priority
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg)] via-[var(--color-bg)]/80 to-transparent"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-[#060906] via-[#060906]/75 to-transparent"></div>
 
-            <div className="relative z-10 flex flex-col items-center gap-6 mt-10">
-                <div className="relative w-40 h-40 md:w-52 md:h-52 rounded-full border-4 border-[var(--color-primary)]/20 p-2 bg-black/40 backdrop-blur-md shadow-2xl overflow-hidden transition-all duration-700 hover:scale-105 hover:border-[var(--color-primary)]/40">
-                    <div className="w-full h-full rounded-full overflow-hidden relative">
+            <div className="relative z-10 mt-10 flex flex-col items-center gap-6">
+                <div className={`relative size-40 overflow-hidden border-2 border-white/15 bg-black/40 shadow-2xl md:size-52 ${appIcon ? 'rounded-3xl' : 'rounded-full'}`}>
+                    <div className="relative size-full">
                         <Image
                             src={juego.image ? catalogImage(juego.image, 416) : '/LOGO-AJDREW.png'}
                             alt={juego.nombre}
                             fill
-                            className="object-cover"
+                            className={appIcon ? 'object-contain' : 'object-cover'}
+                            sizes="(max-width: 768px) 160px, 208px"
                         />
                     </div>
                 </div>
@@ -35,7 +38,7 @@ export const JuegoHero: React.FC<JuegoHeroProps> = ({ juego }) => {
                     <h1 className="text-5xl md:text-7xl font-black text-white italic uppercase tracking-tighter drop-shadow-2xl">
                         {juego.nombre}
                     </h1>
-                    <p className="text-sm md:text-base text-[var(--color-text-secondary)] font-medium line-clamp-2 md:line-clamp-none max-w-xl mx-auto opacity-70">
+                    <p className="mx-auto max-w-xl text-sm font-medium leading-relaxed text-zinc-200 md:text-base">
                         {juego.descripcion}
                     </p>
                 </div>
