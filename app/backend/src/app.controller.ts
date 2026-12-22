@@ -2,7 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { AppService } from './app.service';
 
 /** Permite comprobar desde fuera qué versión está desplegada. */
-const APP_VERSION = '2026.12.21';
+const APP_VERSION = '2026.12.22';
 
 @Controller()
 export class AppController {
