@@ -29,7 +29,9 @@ services:
       - path: ${APP_ENV_FILE:-.env}
         required: false
     environment:
-      - DATABASE_URL=${SUPABASE_DATABASE_URL:-${DATABASE_URL:-}}
+      # Con ":?" el despliegue se detiene sin tocar los contenedores activos si falta la variable.
+      - DATABASE_URL=${SUPABASE_DATABASE_URL:-${DATABASE_URL:?Falta SUPABASE_DATABASE_URL en Environment}}
+      - JWT_SECRET=${JWT_SECRET:?Falta JWT_SECRET en Environment}
       - ADMIN_EMAIL=${ADMIN_EMAIL:-}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost:${NGINX_PORT:-8081}}
