@@ -3,6 +3,8 @@ import { JwtService } from '@nestjs/jwt';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import * as bcrypt from 'bcryptjs';
 
+const MAX_DESKTOP_SESSION = 90 * 24 * 60 * 60;
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -19,8 +21,17 @@ export class AuthService {
     return null;
   }
 
-  async login(user: any, expiresIn: '8h' | '7d' = '7d') {
-    const payload = { email: user.email, sub: user.id, rol: user.rol };
+  /** Prolonga una sesión de escritorio vigente, hasta 90 días desde el inicio de sesión con contraseña. */
+  async renew(user: any, token: string) {
+    const { iat, authTime = iat } = this.jwtService.verify<{ iat: number; authTime?: number }>(token);
+    if (Date.now() / 1000 - authTime > MAX_DESKTOP_SESSION) {
+      throw new UnauthorizedException('La sesión venció. Vuelve a iniciar sesión.');
+    }
+    return this.login(user, '7d', authTime);
+  }
+
+  async login(user: any, expiresIn: '8h' | '7d' = '7d', authTime = Math.floor(Date.now() / 1000)) {
+    const payload = { email: user.email, sub: user.id, rol: user.rol, authTime };
     return {
       access_token: this.jwtService.sign(payload, { expiresIn }),
       user: {

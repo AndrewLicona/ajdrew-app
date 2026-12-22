@@ -6,14 +6,20 @@ import { TemplateRenderer } from './templates/template-renderer.service';
 import { SocialTextBuilder } from './text-builder.service';
 import { ScheduledPublicationsCron } from './scheduled-publications.cron';
 
+import { MediaModule } from '../media/media.module';
+import { DesktopFacebookController } from './desktop-facebook.controller';
+import { DesktopFacebookService } from './desktop-facebook.service';
+import { DesktopYoutubeController } from './desktop-youtube.controller';
+
 @Module({
-  imports: [PrismaModule],
-  controllers: [ContentStudioController],
+  imports: [PrismaModule, MediaModule],
+  controllers: [ContentStudioController, DesktopFacebookController, DesktopYoutubeController],
   providers: [
     ContentStudioService,
     TemplateRenderer,
     SocialTextBuilder,
     ScheduledPublicationsCron,
+    DesktopFacebookService,
   ],
   exports: [ContentStudioService, TemplateRenderer, SocialTextBuilder],
 })
