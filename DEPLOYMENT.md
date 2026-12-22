@@ -28,10 +28,8 @@ nano .env
 # =====================================
 # 🗄️ DATABASE
 # =====================================
-DB_USER=ajdrew_prod_user
-DB_PASSWORD=TU_PASSWORD_SUPER_SEGURO_AQUI_32_CARACTERES
-DB_NAME=ajdrew_production
-DATABASE_URL=postgresql://ajdrew_prod_user:TU_PASSWORD_SUPER_SEGURO_AQUI_32_CARACTERES@db:5432/ajdrew_production
+# Supabase > Connect > Session pooler (puerto 5432)
+SUPABASE_DATABASE_URL=postgresql://postgres.TU_PROYECTO:TU_PASSWORD@TU_REGION.pooler.supabase.com:5432/postgres?sslmode=require&connection_limit=5
 
 # =====================================
 # 🔐 JWT
@@ -161,7 +159,6 @@ docker ps
 # ✅ ajdrew-nginx (puerto 80)
 # ✅ ajdrew-frontend (puerto 3001)
 # ✅ ajdrew-backend (puerto 3000)
-# ✅ ajdrew-db (puerto 5432)
 # ✅ prisma-studio (puerto 5555)
 ```
 
@@ -306,12 +303,13 @@ docker stats
 
 ### Backup de base de datos:
 ```bash
-docker compose exec -T db pg_dump -U ajdrew_prod_user ajdrew_production > backup_$(date +%Y%m%d).sql
+docker run --rm postgres:17-alpine pg_dump "TU_CONEXION_DE_SUPABASE_SIN_connection_limit" --schema=public > backup_$(date +%Y%m%d).sql
 ```
 
 ### Restaurar base de datos:
 ```bash
-cat backup_20260128.sql | docker compose exec -T db psql -U ajdrew_prod_user -d ajdrew_production
+# En un proyecto de Supabase vacío
+cat backup_20260128.sql | docker run --rm -i postgres:17-alpine psql "TU_CONEXION_DE_SUPABASE_SIN_connection_limit"
 ```
 
 ---
@@ -326,11 +324,8 @@ docker compose build --no-cache
 
 ### ❌ Error: "Database connection failed"
 ```bash
-# Verificar que la DB esté corriendo
-docker ps | grep ajdrew-db
-
-# Ver logs de la DB
-docker compose logs db
+# Verificar que el proyecto de Supabase esté activo y revisar SUPABASE_DATABASE_URL
+docker compose logs backend
 ```
 
 ### ❌ Error: "502 Bad Gateway"

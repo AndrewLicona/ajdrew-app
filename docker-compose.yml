@@ -19,29 +19,6 @@ services:
     networks:
       - ajdrew-net
 
-  # 🗃️ Base de datos PostgreSQL
-  db:
-    image: postgres:16-alpine
-    env_file:
-      - path: ${APP_ENV_FILE:-.env}
-        required: false
-    environment:
-      POSTGRES_USER: ${DB_USER:-user}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
-      POSTGRES_DB: ${DB_NAME:-ajdrew_db}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER:-user} -d ${DB_NAME:-ajdrew_db}" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    ports:
-      - "127.0.0.1:${DB_PORT:-5433}:5432"
-    restart: unless-stopped
-    networks:
-      - ajdrew-net
-
   # ⚙️ Backend NestJS
   backend:
     build:
@@ -52,7 +29,7 @@ services:
       - path: ${APP_ENV_FILE:-.env}
         required: false
     environment:
-      - DATABASE_URL=${DATABASE_URL:-postgresql://${DB_USER:-user}:${DB_PASSWORD:-password}@db:5432/${DB_NAME:-ajdrew_db}}
+      - DATABASE_URL=${SUPABASE_DATABASE_URL:-${DATABASE_URL:-}}
       - ADMIN_EMAIL=${ADMIN_EMAIL:-}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost:${NGINX_PORT:-8081}}
@@ -68,9 +45,6 @@ services:
       - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME:-}
       - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY:-}
       - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET:-}
-    depends_on:
-      db:
-        condition: service_healthy
     networks:
       - ajdrew-net
     healthcheck:
@@ -107,10 +81,6 @@ services:
       - ajdrew-net
     depends_on:
       - backend
-
-volumes:
-  postgres_data:
-    driver: local
 
 networks:
   ajdrew-net:
