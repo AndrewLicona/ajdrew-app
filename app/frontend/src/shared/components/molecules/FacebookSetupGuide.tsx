@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react';
 import { Check, CheckCircle, Copy, ExternalLink } from 'lucide-react';
 
+const PAGES_QUERY = 'me/accounts?fields=id,name,access_token,tasks';
+const ACCOUNT_QUERY = 'me?fields=id,name,token_for_business,assigned_pages,client_business_id,ids_for_pages';
+
 interface Setup {
     available: boolean;
     missing: string[];
@@ -97,5 +100,35 @@ export function FacebookSetupGuide() {
                 </ol>
             </details>
         </section>
+    );
+}
+
+/** Ayuda para rellenar a mano el Page ID y el token desde el explorador de la API Graph. */
+export function FacebookManualGuide() {
+    return (
+        <details open className="mb-6 rounded-2xl border border-blue-500/20 bg-blue-500/5 p-4 text-sm text-zinc-300">
+            <summary className="cursor-pointer font-semibold text-white">Obtener los datos en la API Graph</summary>
+            <ol className="mt-4 list-decimal space-y-4 pl-5 marker:font-bold marker:text-white">
+                <li className="space-y-2">
+                    <p>Abre el explorador, elige tu app y genera un token con <code>pages_show_list</code>, <code>pages_read_engagement</code> y <code>pages_manage_posts</code>.</p>
+                    <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noreferrer"
+                        className="inline-flex items-center gap-2 font-semibold text-blue-300 hover:underline">
+                        Abrir el explorador <ExternalLink size={14} />
+                    </a>
+                </li>
+                <li className="space-y-2">
+                    <p>Pega esta consulta en <strong className="text-white">GET</strong> y envíala:</p>
+                    <CopyField label="Consulta de tus páginas y sus tokens" value={PAGES_QUERY} />
+                </li>
+                <li>
+                    De tu página, copia <code>id</code> en Page ID y <code>access_token</code> en Page Access Token. No compartas ese token con nadie.
+                </li>
+            </ol>
+            <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
+                <p>¿No aparece tu página? Comprueba qué páginas tiene asignadas tu cuenta:</p>
+                <CopyField label="Consulta de tu cuenta" value={ACCOUNT_QUERY} />
+            </div>
+            <p className="mt-4 text-xs text-zinc-400">Los tokens del explorador vencen pronto. Para una conexión estable, usa «Conectar con Facebook».</p>
+        </details>
     );
 }

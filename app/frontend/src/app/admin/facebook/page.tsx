@@ -1,6 +1,6 @@
 'use client';
 
-import { FacebookSetupGuide } from '@/shared/components/molecules/FacebookSetupGuide';
+import { FacebookManualGuide, FacebookSetupGuide } from '@/shared/components/molecules/FacebookSetupGuide';
 import { SocialOAuthConnect } from '@/shared/components/molecules/SocialOAuthConnect';
 
 import React, { useEffect, useState } from 'react';
@@ -230,6 +230,7 @@ export default function FacebookAdminPage() {
                                 {editingId ? <Edit3 size={20} className="text-amber-500" /> : <Plus size={20} className="text-[var(--color-primary)]" />}
                                 {editingId ? 'Actualizar Token de Página' : 'Nueva Página'}
                             </h2>
+                            <FacebookManualGuide />
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 <div>
                                     <label className="block text-[10px] font-black uppercase tracking-widest text-[var(--color-text-secondary)] mb-2 ml-1">Nombre Descriptivo</label>
