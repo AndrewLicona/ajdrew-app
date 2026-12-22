@@ -27,6 +27,19 @@ export class AuthController {
     return this.authService.login(await this.validateCredentials(body));
   }
 
+  @Post('renew')
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 12, ttl: 60000 } })
+  @Header('Cache-Control', 'no-store')
+  renew(@Req() request: Request) {
+    // La sesión del navegador vive en una cookie httpOnly y no debe convertirse en un token legible.
+    const [scheme, token] = (request.get('authorization') ?? '').split(' ');
+    if (request.cookies?.[SESSION_COOKIE] || scheme.toLowerCase() !== 'bearer' || !token) {
+      throw new UnauthorizedException('Hace falta una sesión de escritorio');
+    }
+    return this.authService.renew(request.user, token);
+  }
+
   @Post('session')
   @Throttle({ default: { limit: 12, ttl: 60000 } })
   @Header('Cache-Control', 'no-store')

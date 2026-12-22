@@ -25,6 +25,7 @@ export class ScheduledPublicationsCron {
     const due = await this.prisma.socialPublication.findMany({
       where: {
         estado: 'PROGRAMADO',
+        NOT: { referenciaTipo: 'desktop-facebook' },
         programadoPara: { lte: now },
       },
       orderBy: [{ programadoPara: 'asc' }, { id: 'asc' }],
