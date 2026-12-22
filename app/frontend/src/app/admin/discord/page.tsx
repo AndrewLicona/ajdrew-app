@@ -27,6 +27,12 @@ interface DiscordWebhook {
     createdAt: string;
 }
 
+async function errorMessage(response: Response, fallback: string) {
+    if (response.status >= 500) return fallback;
+    const data = await response.json().catch(() => null);
+    return typeof data?.message === 'string' ? data.message : fallback;
+}
+
 export default function DiscordAdminPage() {
     const [webhooks, setWebhooks] = useState<DiscordWebhook[]>([]);
     const [loading, setLoading] = useState(true);
@@ -82,12 +88,12 @@ export default function DiscordAdminPage() {
                 setShowForm(false);
                 fetchWebhooks();
             } else {
-                throw new Error('Failed to create');
+                throw new Error(await errorMessage(res, 'El servidor no pudo guardar el webhook. Inténtalo de nuevo.'));
             }
         } catch (error) {
             Swal.fire({
                 title: 'Error',
-                text: 'No se pudo guardar el webhook. Verifica la URL.',
+                text: error instanceof Error ? error.message : 'No se pudo guardar el webhook.',
                 icon: 'error',
                 background: '#1a1a1a',
                 color: '#ffffff'
@@ -115,7 +121,7 @@ export default function DiscordAdminPage() {
             method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value),
         });
         if (res.ok) fetchWebhooks();
-        else Swal.fire('Error', 'No se pudo actualizar el webhook.', 'error');
+        else Swal.fire('Error', await errorMessage(res, 'No se pudo actualizar el webhook.'), 'error');
     };
 
     const handleToggle = async (webhook: DiscordWebhook) => {
@@ -181,12 +187,12 @@ export default function DiscordAdminPage() {
                     color: '#ffffff'
                 });
             } else {
-                throw new Error('Test failed');
+                throw new Error(await errorMessage(res, 'No se pudo enviar el mensaje.'));
             }
         } catch (error) {
             Swal.fire({
                 title: 'Error de prueba',
-                text: 'No se pudo enviar el mensaje. Verifica que el webhook siga activo.',
+                text: error instanceof Error ? error.message : 'No se pudo enviar el mensaje.',
                 icon: 'error',
                 background: '#1a1a1a',
                 color: '#ffffff'

@@ -1,9 +1,10 @@
 'use client';
 
+import { FacebookSetupGuide } from '@/shared/components/molecules/FacebookSetupGuide';
 import { SocialOAuthConnect } from '@/shared/components/molecules/SocialOAuthConnect';
 
 import React, { useEffect, useState } from 'react';
-import { Facebook, Plus, Trash2, CheckCircle, Info, ExternalLink, Send, Edit3, Power } from 'lucide-react';
+import { Facebook, Plus, Trash2, CheckCircle, Send, Edit3, Power } from 'lucide-react';
 import Swal from 'sweetalert2';
 
 export default function FacebookAdminPage() {
@@ -272,36 +273,7 @@ export default function FacebookAdminPage() {
                             </form>
                         </div>
                     ) : (
-                        <div className="bg-blue-500/5 p-8 rounded-3xl border border-blue-500/10 space-y-4 shadow-xl">
-                            <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-500 mb-4">
-                                <Info size={24} />
-                            </div>
-                            <h2 className="text-xl font-black italic uppercase tracking-tighter text-blue-400">Guía de Configuración</h2>
-                            <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
-                                Para actualizar el token de Facebook cuando expire, haz clic en el botón de edición <span className="text-amber-400 font-bold">amarillo</span> junto a tu página.
-                            </p>
-                            <ul className="space-y-4 mt-6">
-                                <li className="flex gap-3 text-sm text-[var(--color-text-secondary)]">
-                                    <div className="w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 font-black text-[10px]">1</div>
-                                    <span>Crea una App de tipo <b>&quot;Negocios&quot;</b> en Meta for Developers.</span>
-                                </li>
-                                <li className="flex gap-3 text-sm text-[var(--color-text-secondary)]">
-                                    <div className="w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 font-black text-[10px]">2</div>
-                                    <span>Obtén el <b>Page ID</b> en la configuración de tu página.</span>
-                                </li>
-                                <li className="flex gap-3 text-sm text-[var(--color-text-secondary)]">
-                                    <div className="w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 font-black text-[10px]">3</div>
-                                    <span>Genera un <b>Page Access Token</b> con permisos <code>pages_manage_posts</code> y <code>pages_show_list</code> desde el Graph API Explorer.</span>
-                                </li>
-                            </ul>
-                            <a
-                                href="https://developers.facebook.com/tools/explorer/"
-                                target="_blank"
-                                className="inline-flex items-center gap-2 mt-6 text-xs font-black uppercase tracking-widest text-blue-400 hover:text-blue-300 transition-colors"
-                            >
-                                Meta Graph Explorer <ExternalLink size={14} />
-                            </a>
-                        </div>
+                        <FacebookSetupGuide />
                     )}
                 </div>
             </div>

@@ -32,8 +32,17 @@ export class SocialOAuthService {
   constructor(private readonly prisma: PrismaService) {}
 
   isConfigured(provider: SocialProvider) {
-    const { clientId, clientSecret } = this.config(provider);
-    return Boolean(clientId && clientSecret && /^[\da-f]{64}$/i.test(process.env.SOCIAL_CREDENTIALS_KEY || ''));
+    return this.setup(provider).available;
+  }
+
+  /** Datos para configurar la conexión. Solo nombres de variables, nunca sus valores. */
+  setup(provider: SocialProvider) {
+    const { prefix, clientId, clientSecret, redirectUri } = this.config(provider);
+    const missing: string[] = [];
+    if (!clientId) missing.push(prefix + '_CLIENT_ID');
+    if (!clientSecret) missing.push(prefix + '_CLIENT_SECRET');
+    if (!/^[\da-f]{64}$/i.test(process.env.SOCIAL_CREDENTIALS_KEY || '')) missing.push('SOCIAL_CREDENTIALS_KEY');
+    return { available: missing.length === 0, missing, redirectUri };
   }
 
   authorizationUrl(provider: SocialProvider, state: string) {
@@ -160,6 +169,7 @@ export class SocialOAuthService {
   private config(provider: SocialProvider) {
     const prefix = provider === SocialProvider.Discord ? 'DISCORD' : 'META';
     return {
+      prefix,
       clientId: process.env[prefix + '_CLIENT_ID'] || '',
       clientSecret: process.env[prefix + '_CLIENT_SECRET'] || '',
       redirectUri: frontendOrigin() + '/api/admin/social/connect/' + provider + '/callback',

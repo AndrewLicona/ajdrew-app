@@ -23,7 +23,7 @@ export class SocialOAuthController {
   @Get(':provider/availability')
   @Header('Cache-Control', 'no-store')
   availability(@Param('provider', new ParseEnumPipe(SocialProvider)) provider: SocialProvider) {
-    return { available: this.oauth.isConfigured(provider) };
+    return this.oauth.setup(provider);
   }
 
   @Post(':provider/start')
