@@ -22,12 +22,18 @@ export const CloudinaryUpload: React.FC<CloudinaryUploadProps> = ({
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-    const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'ajdrew_unsigned';
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim();
+    const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET?.trim() || 'ajdrew_unsigned';
 
     const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
+        e.currentTarget.value = '';
+
+        if (!cloudName) {
+            setError('La subida de imágenes no está configurada en este despliegue.');
+            return;
+        }
 
         // Validar tamaño (máx 10MB)
         if (file.size > 10 * 1024 * 1024) {
@@ -54,8 +60,12 @@ export const CloudinaryUpload: React.FC<CloudinaryUploadProps> = ({
             );
 
             if (!response.ok) {
-                const errData = await response.json();
-                throw new Error(errData?.error?.message || 'Error al subir imagen');
+                const errData = await response.json().catch(() => null);
+                const message = errData?.error?.message;
+                if (typeof message === 'string' && /cloud_name.*disabled|uploading is disabled/i.test(message)) {
+                    throw new Error('Cloudinary no permite subir imágenes a este entorno. Revisa que el cloud name sea correcto y esté activo.');
+                }
+                throw new Error(typeof message === 'string' ? message : 'Error al subir imagen');
             }
 
             const data = await response.json();
@@ -64,9 +74,9 @@ export const CloudinaryUpload: React.FC<CloudinaryUploadProps> = ({
             } else {
                 throw new Error('No se recibió URL de la imagen');
             }
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error('Error uploading to Cloudinary:', err);
-            setError(err.message || 'Error al subir la imagen. Intenta de nuevo.');
+            setError(err instanceof Error ? err.message : 'Error al subir la imagen. Intenta de nuevo.');
         } finally {
             setUploading(false);
         }
