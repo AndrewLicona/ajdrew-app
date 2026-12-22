@@ -14,7 +14,7 @@ export function PublicLayoutWrapper({ children }: { children: React.ReactNode })
         setMounted(true);
     }, []);
 
-    const isPrivateLayout = pathname === '/login' || pathname === '/auth/callback' || pathname === '/admin' || pathname?.startsWith('/admin/');
+    const isPrivateLayout = pathname === '/login' || pathname === '/conectar-studio' || pathname === '/auth/callback' || pathname === '/admin' || pathname?.startsWith('/admin/');
     if (isPrivateLayout) return <>{children}</>;
 
     // Evitar parpadeo (flicker) durante la hidratación inicial

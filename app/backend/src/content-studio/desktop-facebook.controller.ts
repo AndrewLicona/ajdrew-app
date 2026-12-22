@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Controller,
   Get,
+  Param,
   Post,
   Req,
   UploadedFile,
@@ -45,5 +46,11 @@ export class DesktopFacebookController {
       throw new BadRequestException('Hace falta una sesión válida y una imagen.');
     }
     return this.facebook.accept(String(actor), image.buffer, body);
+  }
+
+  @Post('publications/:id/cancel')
+  @Roles('ADMIN', 'EDITOR')
+  cancel(@Param('id') id: string) {
+    return this.facebook.cancel(id);
   }
 }

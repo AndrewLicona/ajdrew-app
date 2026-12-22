@@ -1,12 +1,22 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import * as bcrypt from 'bcryptjs';
+import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
 const MAX_DESKTOP_SESSION = 90 * 24 * 60 * 60;
 
+function desktopCodeSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('JWT_SECRET environment variable is required');
+  return createHmac('sha256', secret).update('ajdrew-studio-code').digest('hex');
+}
+
 @Injectable()
 export class AuthService {
+  /** Códigos de escritorio ya canjeados, con su vencimiento. */
+  private readonly usedCodes = new Map<string, number>();
+
   constructor(
     private readonly usuariosService: UsuariosService,
     private readonly jwtService: JwtService,
@@ -19,6 +29,43 @@ export class AuthService {
       return result;
     }
     return null;
+  }
+
+  /**
+   * Código de dos minutos que AJDREW Studio canjea por su sesión. Solo sirve junto al verificador
+   * que Studio guarda en memoria, y va firmado con otra clave para que no valga como sesión.
+   */
+  async authorizeDesktop(user: { id: string }, challenge: unknown) {
+    if (typeof challenge !== 'string' || !/^[\w-]{43}$/.test(challenge)) {
+      throw new BadRequestException('La solicitud de AJDREW Studio no es válida.');
+    }
+    return {
+      code: this.jwtService.sign(
+        { sub: user.id, challenge, jti: randomUUID() },
+        { secret: desktopCodeSecret(), expiresIn: '2m' },
+      ),
+    };
+  }
+
+  async redeemDesktop(code: unknown, verifier: unknown) {
+    const rejected = new UnauthorizedException('La autorización venció. Vuelve a pulsar Conectar con AJDREW.');
+    if (typeof code !== 'string' || typeof verifier !== 'string') throw rejected;
+    let claims: { sub: string; challenge: string; jti: string; exp: number };
+    try {
+      claims = this.jwtService.verify(code, { secret: desktopCodeSecret() });
+    } catch {
+      throw rejected;
+    }
+    const received = createHash('sha256').update(verifier).digest();
+    const expected = Buffer.from(claims.challenge, 'base64url');
+    if (expected.length !== received.length || !timingSafeEqual(expected, received)) throw rejected;
+    const now = Date.now() / 1000;
+    for (const [id, expires] of this.usedCodes) if (expires < now) this.usedCodes.delete(id);
+    if (this.usedCodes.has(claims.jti)) throw rejected;
+    this.usedCodes.set(claims.jti, claims.exp);
+    const user = await this.usuariosService.findById(claims.sub);
+    if (!user) throw rejected;
+    return this.login(user);
   }
 
   /** Prolonga una sesión de escritorio vigente, hasta 90 días desde el inicio de sesión con contraseña. */

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { LayoutDashboard, Gamepad2, Layers, Package, Gift, LogOut, Menu, X, Vote, Sun, Moon, Twitter, MessageSquare, Facebook, Instagram, Youtube, Share2, Users, Star, ListOrdered } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { closeSession, readSession, type SessionUser } from '@/shared/services/session';
+import { takeStudioRequest } from '@/shared/services/studioRequest';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     const [isSidebarOpen, setSidebarOpen] = useState(false);
@@ -22,7 +23,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         void readSession(controller.signal).then(sessionUser => {
             if (controller.signal.aborted) return;
             if (!sessionUser) router.replace(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
-            else setUser(sessionUser);
+            else {
+                const studioRequest = takeStudioRequest();
+                if (studioRequest) router.replace(studioRequest);
+                else setUser(sessionUser);
+            }
         }).catch(() => {
             if (!controller.signal.aborted) setSessionError('No se pudo verificar la sesión. Recarga la página para volver a intentar.');
         });

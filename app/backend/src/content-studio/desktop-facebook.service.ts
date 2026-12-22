@@ -119,6 +119,15 @@ export class DesktopFacebookService {
     return this.prisma.socialPublication.findUniqueOrThrow({ where: { id }, select: publicationFields });
   }
 
+  async cancel(id: string) {
+    const { count } = await this.prisma.socialPublication.updateMany({
+      where: { id, referenciaTipo: SOURCE, estado: 'PROGRAMADO' },
+      data: { estado: 'CANCELADO' },
+    });
+    if (count === 0) throw new ConflictException('Esta publicación ya no está programada.');
+    return { id, estado: 'CANCELADO' };
+  }
+
   private async replay(prior: Job, fingerprint: string) {
     const metadata = prior.metadata as { fingerprint?: string } | null;
     if (prior.referenciaTipo !== SOURCE || metadata?.fingerprint !== fingerprint) {

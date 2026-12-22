@@ -40,6 +40,25 @@ export class AuthController {
     return this.authService.renew(request.user, token);
   }
 
+  /** El usuario pulsa «Autorizar» en la web, con su sesión del navegador. */
+  @Post('desktop/authorize')
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 12, ttl: 60000 } })
+  @Header('Cache-Control', 'no-store')
+  authorizeDesktop(@Req() request: Request, @Body() body: { challenge?: unknown }) {
+    if (!request.cookies?.[SESSION_COOKIE]) {
+      throw new UnauthorizedException('Autoriza AJDREW Studio desde el navegador.');
+    }
+    return this.authService.authorizeDesktop(request.user as { id: string }, body?.challenge);
+  }
+
+  @Post('desktop/token')
+  @Throttle({ default: { limit: 12, ttl: 60000 } })
+  @Header('Cache-Control', 'no-store')
+  redeemDesktop(@Body() body: { code?: unknown; verifier?: unknown }) {
+    return this.authService.redeemDesktop(body?.code, body?.verifier);
+  }
+
   @Post('session')
   @Throttle({ default: { limit: 12, ttl: 60000 } })
   @Header('Cache-Control', 'no-store')
