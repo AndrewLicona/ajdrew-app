@@ -5,7 +5,8 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import axios from 'axios';
-import { google } from 'googleapis';
+// Solo YouTube: 'googleapis' carga los tipos de todas las APIs y la compilación necesita más de 1 GB.
+import * as google from 'googleapis/build/src/apis/youtube';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { Roles } from '../auth/guards/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';

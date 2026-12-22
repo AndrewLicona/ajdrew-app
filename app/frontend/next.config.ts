@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
     ],
   },
   reactStrictMode: true,
+  // La imagen Docker no repite la revisión de tipos: ya la hace GitHub Actions en cada push.
+  typescript: { ignoreBuildErrors: process.env.SKIP_TYPECHECK === "true" },
   output: "standalone",
   outputFileTracingRoot: resolve(__dirname, "../.."),
   async rewrites() {

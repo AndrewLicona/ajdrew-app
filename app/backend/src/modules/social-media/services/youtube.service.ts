@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
-import { google } from 'googleapis';
+// Solo YouTube: 'googleapis' carga los tipos de todas las APIs y la compilación necesita más de 1 GB.
+import * as google from 'googleapis/build/src/apis/youtube';
 import * as fs from 'fs';
 import * as path from 'path';
 import ffmpeg from 'fluent-ffmpeg';

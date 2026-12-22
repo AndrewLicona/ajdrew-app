@@ -18,6 +18,8 @@ COPY app/frontend ./app/frontend
 COPY packages/shared ./packages/shared
 
 ENV INTERNAL_API_URL=http://backend:3000/api
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV SKIP_TYPECHECK=true
 
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
@@ -34,8 +36,9 @@ ENV NEXT_PUBLIC_ENABLE_ADS=$NEXT_PUBLIC_ENABLE_ADS
 ARG NEXT_PUBLIC_ADSENSE_PUB_ID
 ENV NEXT_PUBLIC_ADSENSE_PUB_ID=$NEXT_PUBLIC_ADSENSE_PUB_ID
 
+# webpack usa menos memoria que Turbopack y cabe en servidores pequeños.
 RUN --mount=type=cache,target=/app/app/frontend/.next/cache \
-    bun run --cwd app/frontend build
+    bun run --cwd app/frontend build --webpack
 
 FROM node:20-alpine AS runner
 WORKDIR /app
