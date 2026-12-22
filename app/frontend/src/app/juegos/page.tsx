@@ -5,7 +5,6 @@ import Image from 'next/image';
 import { catalogImage } from '@/shared/utils/catalogImage';
 import Link from 'next/link';
 import { Zap } from 'lucide-react';
-import { isFootballGame } from '@/modules/juegos/football-games';
 
 interface Juego {
     id: string;
@@ -67,20 +66,13 @@ export default function JuegosPage() {
                     ))}
                 </div>
             ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8 w-full max-w-7xl mx-auto">
-                    {filteredJuegos.map((juego) => isFootballGame(juego.slug) ? (
-                        <Link key={juego.id} href={`/juegos/${juego.slug}`} data-testid={`game-card-${juego.slug}`}
-                            className="group self-start overflow-hidden rounded-2xl border border-white/15 bg-[var(--color-card)] hover:border-emerald-300/55">
-                            <Image src={juego.image ? catalogImage(juego.image, 512) : '/LOGO-AJDREW.png'} alt="" width={512} height={512}
-                                className="aspect-square w-full object-contain" />
-                            <h2 className="p-3 text-base font-black italic text-white md:p-4 md:text-xl">{juego.nombre}</h2>
-                        </Link>
-                    ) : (
+                <div className="flex flex-wrap justify-center gap-6 md:gap-8 w-full max-w-7xl mx-auto">
+                    {filteredJuegos.map((juego) => (
                         <Link
                             key={juego.id}
                             href={`/juegos/${juego.slug}`}
                             data-testid={`game-card-${juego.slug}`}
-                            className="group relative flex flex-col w-full aspect-square rounded-[2rem] overflow-hidden transition-all duration-500 hover:-translate-y-2 border border-white/5 hover:border-[var(--color-primary)]/40"
+                            className="group relative flex flex-col w-[calc(50%-0.75rem)] sm:w-60 lg:w-72 aspect-square rounded-[2rem] overflow-hidden transition-all duration-500 hover:-translate-y-2 border border-white/5 hover:border-[var(--color-primary)]/40"
                         >
                             {/* Card Background & Overlay */}
                             <div className="absolute inset-0 bg-[#0a0a0a] transition-all duration-500">
@@ -90,7 +82,7 @@ export default function JuegosPage() {
                                     fill
                                     className="object-cover opacity-80 group-hover:opacity-100 scale-100 group-hover:scale-110 transition-all duration-1000"
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent"></div>
                             </div>
 
                             {/* Content */}
